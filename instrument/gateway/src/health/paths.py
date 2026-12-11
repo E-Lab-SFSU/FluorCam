@@ -31,13 +31,17 @@ def find_repo_root(start: Optional[Path] = None) -> Optional[Path]:
         marker = candidate / "data" / "campaigns" / CAMPAIGN_ID
         if marker.is_dir():
             return candidate
-        if (candidate / ".git").exists() and (candidate / "gateway").is_dir():
+        if (candidate / ".git").exists() and (candidate / "instrument" / "gateway").is_dir():
             return candidate
-    # Package lives at gateway/src/health → repo is parents[3]
+    # Package lives at instrument/gateway/src/health → repo is parents[4]
     pkg = Path(__file__).resolve()
-    maybe = pkg.parents[3]
+    maybe = pkg.parents[4]
     if (maybe / "data" / "campaigns" / CAMPAIGN_ID).is_dir():
         return maybe
+    # Fallback if layout older / unexpected
+    maybe3 = pkg.parents[3]
+    if (maybe3 / "data" / "campaigns" / CAMPAIGN_ID).is_dir():
+        return maybe3
     return None
 
 

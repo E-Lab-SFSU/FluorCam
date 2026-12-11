@@ -32,7 +32,7 @@ On the gateway, confirm each sensor before enabling the collector timer:
 ```bash
 cd ~/src/FluorCam
 python3 -m venv ~/fluorcam-data/live/health-logging/venv   # once
-~/fluorcam-data/live/health-logging/venv/bin/pip install -e 'gateway[dev]'
+~/fluorcam-data/live/health-logging/venv/bin/pip install -e 'instrument/gateway[dev]'
 ~/fluorcam-data/live/health-logging/venv/bin/python -m health validate
 # optional: require USB camera present
 # …/python -m health validate --require-camera

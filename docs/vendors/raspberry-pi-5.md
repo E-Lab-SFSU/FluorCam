@@ -27,6 +27,6 @@ The Pi 5 is the **gateway** and **experiment orchestrator**: remote access, came
 ## How we use it
 
 - Stay-reachable runbook: [../pi-network.md](../pi-network.md)
-- Gateway source tree: [`gateway/`](../../gateway/)
+- Gateway source tree: [`instrument/gateway/`](../../instrument/gateway/)
 - Operator scripts: [`scripts/`](../../scripts/)
 - Topology / terms: [../glossary.md](../glossary.md)

@@ -16,8 +16,8 @@ def test_default_live_dir():
 def test_find_repo_root_from_gateway(tmp_path: Path, monkeypatch):
     repo = tmp_path / "FluorCam"
     (repo / "data" / "campaigns" / "health-logging" / "runs").mkdir(parents=True)
-    (repo / "gateway").mkdir()
-    monkeypatch.chdir(repo / "gateway")
+    (repo / "instrument" / "gateway").mkdir(parents=True)
+    monkeypatch.chdir(repo / "instrument" / "gateway")
     assert find_repo_root() == repo.resolve()
 
 

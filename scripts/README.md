@@ -4,7 +4,7 @@ Operator scripts run from the laptop or the Pi. They cover setup and capture fol
 
 ## Gateway health deploy (Campaign 1)
 
-`deploy-gateway-health.sh` — on the gateway (lab LAN SSH or Raspberry Pi Connect): `git pull`, install `gateway` health package into `~/fluorcam-data/live/health-logging/venv`, **run `python -m health validate`**, then enable the user systemd timer. Validation failure aborts deploy (`SKIP_VALIDATE=1` to bypass). Full procedure: [docs/deploy-gateway.md](../docs/deploy-gateway.md).
+`deploy-gateway-health.sh` — on the gateway (lab LAN SSH or Raspberry Pi Connect): `git pull`, install `instrument/gateway` health package into `~/fluorcam-data/live/health-logging/venv`, **run `python -m health validate`**, then enable the user systemd timer. Validation failure aborts deploy (`SKIP_VALIDATE=1` to bypass). Full procedure: [docs/deploy-gateway.md](../docs/deploy-gateway.md).
 
 ```bash
 cd ~/src/FluorCam   # or your clone path

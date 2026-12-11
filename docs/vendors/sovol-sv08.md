@@ -28,7 +28,7 @@ Stock manuals vary by kit revision; prefer the live SPI-XI config dump over gene
 | Config root | `/home/sovol/printer_data/config/` |
 | API / UI | Moonraker `:7125`, Mainsail `:80` |
 
-Dual-MCU layout and pin-bearing config live in our dump: [../spi-xi.md](../spi-xi.md). Local mirrors: [`gantry/`](../../gantry/).
+Dual-MCU layout and pin-bearing config live in our dump: [../spi-xi.md](../spi-xi.md). Local mirrors: [`instrument/gantry/`](../../instrument/gantry/).
 
 ## Expanding IO for lighting / aux
 

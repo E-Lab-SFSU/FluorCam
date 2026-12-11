@@ -34,4 +34,4 @@ flowchart LR
 - Day-to-day gantry access is from the gateway over the direct Ethernet link (`ssh sovol@192.168.50.1`, Mainsail/Moonraker on that address).
 - Prefer **gantry** over **printer** in prose. Keep Klipper filenames (`printer.cfg`) and paths like `/home/sovol/printer_data/` as literal host facts.
 
-Device dump for the gantry host: [spi-xi.md](spi-xi.md). Camera USB identity: [camera/README.md](../camera/README.md). Vendor indexes: [vendors/](vendors/).
+Device dump for the gantry host: [spi-xi.md](spi-xi.md). Camera USB identity: [instrument/camera/README.md](../instrument/camera/README.md). Vendor indexes: [vendors/](vendors/).

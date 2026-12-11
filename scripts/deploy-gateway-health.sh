@@ -6,7 +6,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DATA_DIR="${FLUORCAM_HEALTH_DIR:-$HOME/fluorcam-data/live/health-logging}"
 VENV="$DATA_DIR/venv"
-UNIT_SRC="$REPO_ROOT/gateway/systemd"
+UNIT_SRC="$REPO_ROOT/instrument/gateway/systemd"
 USER_UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 DEFAULT_LIVE="$HOME/fluorcam-data/live/health-logging"
 
@@ -26,7 +26,7 @@ fi
 # shellcheck disable=SC1091
 source "$VENV/bin/activate"
 python -m pip install --upgrade pip
-python -m pip install -e "$REPO_ROOT/gateway[dev,plot]"
+python -m pip install -e "$REPO_ROOT/instrument/gateway[dev,plot]"
 
 if [[ ! -f "$DATA_DIR/health.env" ]]; then
 	sed "s|/home/robocam/fluorcam-data/live/health-logging|$DATA_DIR|g" \

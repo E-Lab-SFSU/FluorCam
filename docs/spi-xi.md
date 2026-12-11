@@ -29,13 +29,13 @@ Host name **SPI-XI**. Sovol SV08 used as the FluorCam gantry. Image **SPI-XI 2.3
 
 The **gateway** is a Raspberry Pi 5. Prefer onboard Wi-Fi (`wlan0`) for campus uplink; USB Wi-Fi is fallback only. Remote shell through Raspberry Pi Connect is working. This laptop often cannot ping the campus Wi-Fi address.
 
-The **direct Ethernet** link between gateway and gantry is in use. The gantry’s confirmed address is `192.168.50.1/24` on `eth0`, MAC `0a:c3:f2:0e:4c:90`, link-local `fe80::68da:74ea:6336:d7f3`. That address is configured on the gantry. During the laptop link test this machine was set to `192.168.50.2/24`, and Moonraker and the web UI answered at `192.168.50.1`. The gateway’s Ethernet facing the gantry was left on the Raspberry Pi default, which is a DHCP client. A DHCP server on the laptop addresses that Pi link. It does not assign the gantry address. The gateway also hosts the camera on USB (Player One Uranus-M PRO; see [camera/README.md](../camera/README.md)).
+The **direct Ethernet** link between gateway and gantry is in use. The gantry’s confirmed address is `192.168.50.1/24` on `eth0`, MAC `0a:c3:f2:0e:4c:90`, link-local `fe80::68da:74ea:6336:d7f3`. That address is configured on the gantry. During the laptop link test this machine was set to `192.168.50.2/24`, and Moonraker and the web UI answered at `192.168.50.1`. The gateway’s Ethernet facing the gantry was left on the Raspberry Pi default, which is a DHCP client. A DHCP server on the laptop addresses that Pi link. It does not assign the gantry address. The gateway also hosts the camera on USB (Player One Uranus-M PRO; see [instrument/camera/README.md](../instrument/camera/README.md)).
 
 ## Hardware
 
 The nozzle is off, and the Z-axis limit switch left with it. A replacement switch is the hard stop that keeps the camera off the wells and sets Z.
 
-The imaging camera on the gateway is a **Player One Uranus-M PRO** (`lsusb` ID `a0a0:5855`, Bus 002 Device 002 as of 11 December 2026). Detail and re-check commands are in [camera/README.md](../camera/README.md).
+The imaging camera on the gateway is a **Player One Uranus-M PRO** (`lsusb` ID `a0a0:5855`, Bus 002 Device 002 as of 11 December 2026). Detail and re-check commands are in [instrument/camera/README.md](../instrument/camera/README.md).
 
 The camera mount is sound. The round camera interface overconstrains it. The next look is the camera’s existing flats, which lie in the camera plane. That simplifies the camera mount and requires a longer filter mount and an extended flange face. A three-point constraint stays a later option.
 

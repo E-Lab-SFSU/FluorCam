@@ -23,4 +23,4 @@ git push
 
 Team review: `git pull`, then open the latest directory under `runs/`.
 
-Design: [docs/health-logging.md](../../../docs/health-logging.md). Wiki: [Campaign-Health-Logging](https://github.com/E-Lab-SFSU/FluorCam/wiki/Campaign-Health-Logging).
+Collector code: [`instrument/gateway/src/health/`](../../../instrument/gateway/src/health/). Design: [docs/health-logging.md](../../../docs/health-logging.md). Wiki: [Campaign-Health-Logging](https://github.com/E-Lab-SFSU/FluorCam/wiki/Campaign-Health-Logging).

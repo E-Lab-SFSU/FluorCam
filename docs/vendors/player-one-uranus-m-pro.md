@@ -26,7 +26,7 @@ Imaging **camera** on the **gateway** over USB. Not attached to the gantry host.
 
 ## How we use it
 
-- Lab identity and re-check: [`camera/README.md`](../../camera/README.md)
+- Lab identity and re-check: [`instrument/camera/README.md`](../../instrument/camera/README.md)
 - Control stack (planned): Player One SDK / Picamera2 / OpenCV on the gateway
-- Mechanical: `cad/player-one/`, `cad/camera-mount/`
+- Mechanical: `instrument/cad/player-one/`, `instrument/cad/camera-mount/`
 - Bringup note: current lab PSU may be under-rated vs vendor cooling guidance — track on the wiki Bringup list

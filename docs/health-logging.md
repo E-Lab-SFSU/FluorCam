@@ -52,9 +52,9 @@ Expect `result.status.extruder.temperature` and `result.status.heater_bed.temper
 ## Package layout
 
 ```
-gateway/
+instrument/gateway/
   pyproject.toml
-  src/health/          # collector, probes, plot, sync, dashboard
+  src/health/          # collector, probes, plot, sync, dashboard, validate
   systemd/             # fluorcam-health.service / .timer / env example
   tests/               # pytest (fixtures + @pytest.mark.live)
 data/
@@ -64,7 +64,7 @@ data/
 Run on a laptop (unit tests):
 
 ```bash
-cd gateway && python -m pip install -e '.[dev]' && pytest
+cd instrument/gateway && python -m pip install -e '.[dev]' && pytest
 ```
 
 Live bench (on gateway, optional):
