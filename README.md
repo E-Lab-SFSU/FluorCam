@@ -2,19 +2,20 @@
 
 A version of [StentorCam](https://github.com/E-Lab-SFSU/StentorCam) that makes use of fluorescent lighting. Part of the [E-Lab-SFSU](https://github.com/E-Lab-SFSU) open research lab at SFSU.
 
-Source and deep operator docs for the Sovol SV08 gantry and the Raspberry Pi 5 that commands motion and processes the camera. Collaboration pages (goals, bringup status, meeting minutes) live on the [project wiki](https://github.com/E-Lab-SFSU/FluorCam/wiki).
+Source and deep operator docs for the Sovol SV08 **gantry** (motion stage) and the Raspberry Pi 5 **gateway** that commands motion and processes the camera. Collaboration pages (goals, bringup status, meeting minutes) live on the [project wiki](https://github.com/E-Lab-SFSU/FluorCam/wiki).
 
-- Device reference (printer host **SPI-XI**): [docs/spi-xi.md](docs/spi-xi.md)
+- Terminology: [docs/glossary.md](docs/glossary.md)
+- Gantry host dump (**SPI-XI**): [docs/spi-xi.md](docs/spi-xi.md)
 - Gateway stay-reachable runbook: [docs/pi-network.md](docs/pi-network.md)
 - Docs map (code repo vs wiki): [docs/process.md](docs/process.md)
 
 ## Remote access
 
-Remote shell to the Pi 5 is working at https://connect.raspberrypi.com. Sign in with the Raspberry Pi ID used on the Pi keyboard. Choose **Devices**, then **Connect via**, then **Remote shell**. The shell user is `robocam`.
+Remote shell to the gateway Pi 5 is working at https://connect.raspberrypi.com. Sign in with the Raspberry Pi ID used on the Pi keyboard. Choose **Devices**, then **Connect via**, then **Remote shell**. The shell user is `robocam`.
 
-The Pi’s campus uplink prefers onboard Wi-Fi (`wlan0`); USB Wi-Fi is fallback. This laptop often cannot ping the campus address. The Pi reaches the gantry and the camera. The printer’s confirmed default address is `192.168.50.1/24`. On the crossover the Pi stays on its default Ethernet configuration, which is a DHCP client. A DHCP server on the laptop addresses that Pi link. It does not assign the printer address. Only the Pi opens the printer. Keep the gateway reachable with the CLI runbook in [docs/pi-network.md](docs/pi-network.md) (router-LAN Ethernet transfer and Wi-Fi bringup included).
+The gateway’s campus uplink prefers onboard Wi-Fi (`wlan0`); USB Wi-Fi is fallback. This laptop often cannot ping the campus address. The gateway reaches the gantry over **direct Ethernet** and the camera over **USB**. The gantry’s confirmed address on that link is `192.168.50.1/24` (host **SPI-XI**). On the link the gateway stays on its default Ethernet configuration, a DHCP client. A DHCP server on the laptop can address that Pi link for bringup tests; it does not assign the gantry address. Only the gateway opens the gantry. Keep the gateway reachable with the CLI runbook in [docs/pi-network.md](docs/pi-network.md) (router-LAN Ethernet transfer and Wi-Fi bringup included).
 
-From the Pi:
+From the gateway:
 
 - `ssh sovol@192.168.50.1`
 - http://192.168.50.1/

@@ -1,36 +1,35 @@
 # SPI-XI
 
-Sovol SV08. The motion, MCU, config, and macro figures below are a read of the live host on 8 December 2026. They describe that config. The nozzle and its Z switch are no longer on the toolhead. These notes are not a procedure for changing the printer.
+Host dump for the **gantry** (Sovol SV08 motion stage). **SPI-XI** is the hostname / OS image on that host. Project terms are in [glossary.md](glossary.md).
+
+The motion, MCU, config, and macro figures below are a read of the live host on 8 December 2026. They describe that config. The nozzle and its Z switch are no longer on the toolhead. These notes are not a procedure for changing the gantry host.
 
 ```mermaid
 flowchart LR
   laptop["Laptop"]
   connect["Raspberry Pi Connect"]
-  piwlan["Pi5 Wi-Fi wlan0"]
-  pieth["Pi eth default config"]
-  host["SV08 eth0 192.168.50.1"]
-  camera["Player One Uranus-M PRO"]
+  gateway["Gateway Pi5"]
+  gantry["Gantry SPI-XI 192.168.50.1"]
+  camera["Camera USB"]
   mcu["stm32f103xe main"]
   tool["stm32f103xe toolhead"]
   laptop -->|"outbound"| connect
-  piwlan -->|"outbound"| connect
-  piwlan --> pieth
-  pieth -->|"crossover"| host
-  piwlan --> camera
-  host --> mcu
-  host --> tool
+  connect --> gateway
+  gateway -->|"direct Ethernet"| gantry
+  gateway -->|USB| camera
+  gantry --> mcu
+  gantry --> tool
 ```
-
 
 ## Identity
 
-Host name **SPI-XI**. Sovol SV08. Image **SPI-XI 2.3.3 Bullseye** (Debian 11), aarch64, about 1 GB RAM, Python 3.9.2. Login user `sovol`. The password is the published factory default and is not stored in this repo. That login is used from the Pi.
+Host name **SPI-XI**. Sovol SV08 used as the FluorCam gantry. Image **SPI-XI 2.3.3 Bullseye** (Debian 11), aarch64, about 1 GB RAM, Python 3.9.2. Login user `sovol`. The password is the published factory default and is not stored in this repo. That login is used from the gateway.
 
 ## Link
 
-The gateway is a Raspberry Pi 5. Prefer onboard Wi-Fi (`wlan0`) for campus uplink; USB Wi-Fi is fallback only. Remote shell through Raspberry Pi Connect is working. This laptop often cannot ping the campus Wi-Fi address.
+The **gateway** is a Raspberry Pi 5. Prefer onboard Wi-Fi (`wlan0`) for campus uplink; USB Wi-Fi is fallback only. Remote shell through Raspberry Pi Connect is working. This laptop often cannot ping the campus Wi-Fi address.
 
-The crossover is in use. The printer’s confirmed default address is `192.168.50.1/24` on `eth0`, MAC `0a:c3:f2:0e:4c:90`, link-local `fe80::68da:74ea:6336:d7f3`. That address is configured on the printer. During the laptop crossover test this machine was set to `192.168.50.2/24`, and Moonraker and the web UI answered at `192.168.50.1`. The Pi’s Ethernet facing the printer was left on the Raspberry Pi default, which is a DHCP client. A DHCP server on the laptop addresses that Pi link. It does not assign the printer address. The Pi also hosts the camera (Player One Uranus-M PRO on USB; see [camera/README.md](../camera/README.md)).
+The **direct Ethernet** link between gateway and gantry is in use. The gantry’s confirmed address is `192.168.50.1/24` on `eth0`, MAC `0a:c3:f2:0e:4c:90`, link-local `fe80::68da:74ea:6336:d7f3`. That address is configured on the gantry. During the laptop link test this machine was set to `192.168.50.2/24`, and Moonraker and the web UI answered at `192.168.50.1`. The gateway’s Ethernet facing the gantry was left on the Raspberry Pi default, which is a DHCP client. A DHCP server on the laptop addresses that Pi link. It does not assign the gantry address. The gateway also hosts the camera on USB (Player One Uranus-M PRO; see [camera/README.md](../camera/README.md)).
 
 ## Hardware
 
@@ -46,15 +45,15 @@ The 8 December session identified the lighting parts on hand: assorted LEDs, dee
 
 To keep Wi-Fi and Raspberry Pi Connect reachable after idle or logout, follow [pi-network.md](pi-network.md) (powersave off, systemd keepalive, Connect linger; prefer `wlan0`).
 
-This laptop opens the Pi at https://connect.raspberrypi.com with the Raspberry Pi ID used on the Pi keyboard.
+This laptop opens the gateway at https://connect.raspberrypi.com with the Raspberry Pi ID used on the Pi keyboard.
 
 1. Sign in and open **Devices**.
 2. Choose **Connect via**, then **Remote shell**. A Connect Lite device has a single **Connect** button, which opens the shell.
 3. The shell user is `robocam`.
 
-If the Pi is missing from **Devices**, the client is on but not linked. At the Pi keyboard, as `robocam`, run `rpi-connect status`. If it is not signed in, run `rpi-connect signin` and open the `https://connect.raspberrypi.com/verify/...` URL it prints.
+If the gateway is missing from **Devices**, the client is on but not linked. At the Pi keyboard, as `robocam`, run `rpi-connect status`. If it is not signed in, run `rpi-connect signin` and open the `https://connect.raspberrypi.com/verify/...` URL it prints.
 
-From that shell, the printer is open only on the Pi. SSH is port 22. The web UI is nginx on port 80 (Mainsail). Moonraker listens on `0.0.0.0:7125`, API 1.4.0, and trusts `192.168.0.0/16`.
+From that shell, the gantry is open only on the gateway (direct Ethernet). SSH is port 22. The web UI is nginx on port 80 (Mainsail). Moonraker listens on `0.0.0.0:7125`, API 1.4.0, and trusts `192.168.0.0/16`.
 
 - `ssh sovol@192.168.50.1`
 - http://192.168.50.1/
