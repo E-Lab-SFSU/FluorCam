@@ -1,0 +1,12 @@
+[Unit]
+Description=Run Wi-Fi keepalive every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=60s
+RandomizedDelaySec=10s
+AccuracySec=1s
+Unit=wifi-watchdog.service
+
+[Install]
+WantedBy=timers.target

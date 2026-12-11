@@ -1,0 +1,12 @@
+[Unit]
+Description=Wi-Fi keepalive ping and NetworkManager reconnect
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/default/wifi-watchdog
+ExecStart=/usr/local/sbin/wifi-watchdog.sh
+
+[Install]
+WantedBy=multi-user.target
