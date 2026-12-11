@@ -1,50 +1,84 @@
 #!/usr/bin/env bash
-# Install Player One Camera SDK libs + udev rules on the gateway (robocam).
-# The vendor does not publish a stable direct download URL — download the Linux
-# Camera SDK zip/tarball from https://player-one-astronomy.com/service/software/
-# then pass its path here.
+# Download + install Player One Camera SDK libs and udev rules on the gateway.
 #
 # Usage:
-#   bash scripts/install-playerone-sdk.sh ~/Downloads/PlayerOne_Camera_SDK_Linux_*.zip
-#   bash scripts/install-playerone-sdk.sh /path/to/extracted/SDK_dir
-#   SYSTEM=1 bash scripts/install-playerone-sdk.sh /path/to/SDK   # also install to /usr/local
+#   bash scripts/install-playerone-sdk.sh              # fetch latest Linux SDK, install
+#   bash scripts/install-playerone-sdk.sh /path/to/SDK  # local zip/tar/dir
+#   bash scripts/install-playerone-sdk.sh https://...   # explicit archive URL
+#   SYSTEM=1 bash scripts/install-playerone-sdk.sh     # also copy .so to /usr/local
 set -euo pipefail
 
 SOFTWARE_URL="https://player-one-astronomy.com/service/software/"
 DEST_ROOT="${PLAYERONE_SDK_ROOT:-$HOME/fluorcam-data/sdk/playerone}"
+CACHE_DIR="${PLAYERONE_SDK_CACHE:-$HOME/fluorcam-data/sdk/cache}"
 SYSTEM_INSTALL="${SYSTEM:-0}"
 SRC="${1:-${SDK_SRC:-}}"
+
+UA='Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
 
 die() { echo "install-playerone-sdk: $*" >&2; exit 1; }
 log() { echo "install-playerone-sdk: $*"; }
 
-if [[ -z "$SRC" ]]; then
-	cat >&2 <<EOF
-Usage: $0 <sdk-zip|sdk-tar|sdk-dir>
-
-1. Download the Linux Camera SDK from:
-     $SOFTWARE_URL
-2. Copy the archive onto this Pi (scp / USB / browser).
-3. Re-run:
-     bash scripts/install-playerone-sdk.sh ~/Downloads/PlayerOne_Camera_SDK_Linux_*.zip
-
-Optional:
-  PLAYERONE_SDK_ROOT=$DEST_ROOT   # install prefix (default)
-  SYSTEM=1                        # also copy .so into /usr/local/lib (sudo)
-EOF
-	exit 2
-fi
-
-[[ -e "$SRC" ]] || die "not found: $SRC"
+need_cmd() { command -v "$1" >/dev/null || die "need '$1' (sudo apt install $1)"; }
 
 arch="$(uname -m)"
 case "$arch" in
 aarch64 | arm64) LIB_ARCH="arm64" ;;
 x86_64 | amd64) LIB_ARCH="x64" ;;
-armv7l | armhf) LIB_ARCH="arm" ;;
+armv7l | armhf) LIB_ARCH="arm32" ;;
 *) die "unsupported arch: $arch (need aarch64/x86_64 for Pi 5 / amd64)" ;;
 esac
 log "host arch=$arch → SDK lib/$LIB_ARCH"
+
+discover_linux_sdk_url() {
+	need_cmd curl
+	local html url
+	html="$(curl -fsSL -A "$UA" -e "$SOFTWARE_URL" "$SOFTWARE_URL")" || die "failed to fetch $SOFTWARE_URL"
+	url="$(printf '%s\n' "$html" | grep -oE 'https?://[^"<> ]+PlayerOne_Camera_SDK_Linux[^"<> ]+\.(tar\.gz|tgz|zip)' | head -n1 || true)"
+	[[ -n "$url" ]] || die "could not find PlayerOne_Camera_SDK_Linux link on $SOFTWARE_URL"
+	printf '%s\n' "$url"
+}
+
+download_url() {
+	local url="$1" out="$2"
+	need_cmd curl
+	mkdir -p "$(dirname "$out")"
+	log "downloading $url"
+	curl -fL --progress-bar -A "$UA" -e "$SOFTWARE_URL" -o "$out.partial" "$url" \
+		|| die "download failed: $url"
+	mv "$out.partial" "$out"
+	log "saved $out ($(du -h "$out" | awk '{print $1}'))"
+}
+
+resolve_source() {
+	# Sets SRC to a local archive or directory path.
+	if [[ -z "$SRC" ]]; then
+		local url name
+		url="$(discover_linux_sdk_url)"
+		name="$(basename "$url")"
+		mkdir -p "$CACHE_DIR"
+		SRC="$CACHE_DIR/$name"
+		if [[ -f "$SRC" && "${FORCE_DOWNLOAD:-0}" != "1" ]]; then
+			log "using cached $SRC (FORCE_DOWNLOAD=1 to re-fetch)"
+		else
+			download_url "$url" "$SRC"
+		fi
+		return
+	fi
+	if [[ "$SRC" =~ ^https?:// ]]; then
+		local url name
+		url="$SRC"
+		name="$(basename "${url%%\?*}")"
+		[[ -n "$name" && "$name" != "/" ]] || name="PlayerOne_Camera_SDK_Linux.tar.gz"
+		mkdir -p "$CACHE_DIR"
+		SRC="$CACHE_DIR/$name"
+		download_url "$url" "$SRC"
+		return
+	fi
+	[[ -e "$SRC" ]] || die "not found: $SRC"
+}
+
+resolve_source
 
 WORKDIR="$(mktemp -d /tmp/playerone-sdk.XXXXXX)"
 cleanup() { rm -rf "$WORKDIR"; }
@@ -58,7 +92,7 @@ unpack_or_copy() {
 	fi
 	case "$src" in
 	*.zip)
-		command -v unzip >/dev/null || die "unzip required for .zip archives (sudo apt install unzip)"
+		need_cmd unzip
 		mkdir -p "$WORKDIR/extract"
 		unzip -q "$src" -d "$WORKDIR/extract"
 		;;
@@ -78,13 +112,11 @@ unpack_or_copy() {
 		die "unsupported archive type: $src (use zip/tar/dir)"
 		;;
 	esac
-	# Prefer a directory that already contains lib/<arch>
 	local hit
 	hit="$(find "$WORKDIR/extract" -type d -path "*/lib/$LIB_ARCH" 2>/dev/null | head -n1 || true)"
 	if [[ -n "$hit" ]]; then
 		cp -a "$(dirname "$(dirname "$hit")")" "$WORKDIR/sdk"
 	else
-		# Single top-level folder
 		local top
 		top="$(find "$WORKDIR/extract" -mindepth 1 -maxdepth 1 -type d | head -n1 || true)"
 		[[ -n "$top" ]] || die "archive unpacked empty"
@@ -113,7 +145,7 @@ log "using library: $SO_REAL"
 
 mkdir -p "$DEST_ROOT/lib" "$DEST_ROOT/include" "$DEST_ROOT/udev"
 cp -a "$LIB_DIR"/libPlayerOneCamera.so* "$DEST_ROOT/lib/"
-# Ensure unversioned .so name exists for ctypes CDLL("libPlayerOneCamera.so") / PLAYERONE_SDK_LIB
+# Ensure unversioned .so name exists for ctypes CDLL / PLAYERONE_SDK_LIB
 if [[ ! -e "$DEST_ROOT/lib/libPlayerOneCamera.so" ]]; then
 	ln -sfn "$(basename "$SO_REAL")" "$DEST_ROOT/lib/libPlayerOneCamera.so"
 fi
@@ -157,8 +189,7 @@ sudo udevadm trigger || true
 
 if [[ "$SYSTEM_INSTALL" == "1" ]]; then
 	log "SYSTEM=1: installing library to /usr/local/lib"
-	sudo install -m 755 "$DEST_ROOT/lib/libPlayerOneCamera.so"* /usr/local/lib/ 2>/dev/null || \
-		sudo cp -a "$DEST_ROOT/lib"/libPlayerOneCamera.so* /usr/local/lib/
+	sudo cp -a "$DEST_ROOT/lib"/libPlayerOneCamera.so* /usr/local/lib/
 	if [[ -d "$DEST_ROOT/include" ]]; then
 		sudo mkdir -p /usr/local/include/playerone
 		sudo cp -a "$DEST_ROOT/include/." /usr/local/include/playerone/ 2>/dev/null || true
@@ -166,7 +197,6 @@ if [[ "$SYSTEM_INSTALL" == "1" ]]; then
 	sudo ldconfig
 fi
 
-# Quick load check
 if PLAYERONE_SDK_LIB="$DEST_ROOT/lib/libPlayerOneCamera.so" \
 	python3 - <<'PY'
 import ctypes, os, sys
@@ -177,7 +207,6 @@ except OSError as e:
     print("load failed:", e, file=sys.stderr)
     sys.exit(1)
 print("loaded", p)
-# POAGetCameraCount may return 0 if camera unplugged — that is OK for install verify
 try:
     lib.POAGetCameraCount.restype = ctypes.c_int
     n = lib.POAGetCameraCount()

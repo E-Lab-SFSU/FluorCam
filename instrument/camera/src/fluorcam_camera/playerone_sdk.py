@@ -66,8 +66,12 @@ def _candidate_lib_paths() -> List[Path]:
     paths: List[Path] = []
     if env:
         paths.append(Path(env).expanduser())
+    root = os.environ.get("PLAYERONE_SDK_ROOT")
+    if root:
+        paths.append(Path(root).expanduser() / "lib" / "libPlayerOneCamera.so")
     paths.extend(
         [
+            Path.home() / "fluorcam-data" / "sdk" / "playerone" / "lib" / "libPlayerOneCamera.so",
             Path("/usr/local/lib/libPlayerOneCamera.so"),
             Path("/usr/lib/libPlayerOneCamera.so"),
             Path("/usr/lib/aarch64-linux-gnu/libPlayerOneCamera.so"),
@@ -105,8 +109,9 @@ def load_library(path: Optional[str] = None) -> ctypes.CDLL:
         errors.append(str(exc))
         hint = (
             "Player One Camera SDK not found (libPlayerOneCamera.so).\n"
-            "Install the Linux SDK from https://player-one-astronomy.com/service/software/\n"
-            "then either place the .so on the loader path or set PLAYERONE_SDK_LIB=/path/to/libPlayerOneCamera.so\n"
+            "On the gateway: bash scripts/install-playerone-sdk.sh\n"
+            "then: . ~/fluorcam-data/sdk/playerone/env.sh\n"
+            "(or set PLAYERONE_SDK_LIB=/path/to/libPlayerOneCamera.so)\n"
             "See instrument/camera/README.md."
         )
         raise SdkMissingError(hint + ("\nTried: " + "; ".join(errors) if errors else "")) from exc

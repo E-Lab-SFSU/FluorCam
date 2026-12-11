@@ -26,15 +26,13 @@ Because the sensor is **mono**, “average color” here means **mean gray / mea
 
 ### 1. Install Player One Camera SDK (once)
 
-Download the **Linux** Camera SDK from [Player One software](https://player-one-astronomy.com/service/software/), copy the archive onto the Pi, then:
-
 ```bash
 cd ~/src/FluorCam
-bash scripts/install-playerone-sdk.sh ~/Downloads/PlayerOne_Camera_SDK_Linux_*.zip
+bash scripts/install-playerone-sdk.sh
 . ~/fluorcam-data/sdk/playerone/env.sh
 ```
 
-That installs `libPlayerOneCamera.so` under `~/fluorcam-data/sdk/playerone/`, writes `env.sh` (`PLAYERONE_SDK_LIB` / `LD_LIBRARY_PATH`), and installs udev rules. Optional: `SYSTEM=1` also installs into `/usr/local/lib`.
+That fetches the latest Linux SDK from [Player One software](https://player-one-astronomy.com/service/software/), installs `libPlayerOneCamera.so` under `~/fluorcam-data/sdk/playerone/`, writes `env.sh` (`PLAYERONE_SDK_LIB` / `LD_LIBRARY_PATH`), and installs udev rules. Optional: `SYSTEM=1` also installs into `/usr/local/lib`.
 
 ### 2. Install this package
 

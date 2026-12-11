@@ -4,15 +4,15 @@ Operator scripts run from the laptop or the Pi. They cover setup and capture fol
 
 ## Player One Camera SDK
 
-`install-playerone-sdk.sh` — unpack the vendor Linux Camera SDK zip/dir onto the gateway, install `libPlayerOneCamera.so` under `~/fluorcam-data/sdk/playerone/`, write `env.sh`, and install udev rules for USB `a0a0`. There is no stable direct download URL; get the archive from [Player One software](https://player-one-astronomy.com/service/software/) first.
+`install-playerone-sdk.sh` — downloads the latest Linux Camera SDK from [Player One software](https://player-one-astronomy.com/service/software/), installs `libPlayerOneCamera.so` under `~/fluorcam-data/sdk/playerone/`, writes `env.sh`, and installs udev rules for USB `a0a0`. Caches the archive under `~/fluorcam-data/sdk/cache/`.
 
 ```bash
 cd ~/src/FluorCam
-bash scripts/install-playerone-sdk.sh ~/Downloads/PlayerOne_Camera_SDK_Linux_*.zip
+bash scripts/install-playerone-sdk.sh
 . ~/fluorcam-data/sdk/playerone/env.sh
 ```
 
-Optional: `SYSTEM=1` also copies the `.so` into `/usr/local/lib`. Details: [instrument/camera/README.md](../instrument/camera/README.md), [docs/vendors/player-one-uranus-m-pro.md](../docs/vendors/player-one-uranus-m-pro.md).
+Optional: pass a local zip/tar/dir or URL; `SYSTEM=1` also copies the `.so` into `/usr/local/lib`; `FORCE_DOWNLOAD=1` re-fetches. Details: [instrument/camera/README.md](../instrument/camera/README.md), [docs/vendors/player-one-uranus-m-pro.md](../docs/vendors/player-one-uranus-m-pro.md).
 
 ## Gateway health deploy (Campaign 1)
 
