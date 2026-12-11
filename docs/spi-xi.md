@@ -9,7 +9,7 @@ flowchart LR
   piwlan["Pi5 Wi-Fi wlan0"]
   pieth["Pi eth default config"]
   host["SV08 eth0 192.168.50.1"]
-  camera["Camera"]
+  camera["Player One Uranus-M PRO"]
   mcu["stm32f103xe main"]
   tool["stm32f103xe toolhead"]
   laptop -->|"outbound"| connect
@@ -21,6 +21,7 @@ flowchart LR
   host --> tool
 ```
 
+
 ## Identity
 
 Host name **SPI-XI**. Sovol SV08. Image **SPI-XI 2.3.3 Bullseye** (Debian 11), aarch64, about 1 GB RAM, Python 3.9.2. Login user `sovol`. The password is the published factory default and is not stored in this repo. That login is used from the Pi.
@@ -29,11 +30,13 @@ Host name **SPI-XI**. Sovol SV08. Image **SPI-XI 2.3.3 Bullseye** (Debian 11), a
 
 The gateway is a Raspberry Pi 5. Prefer onboard Wi-Fi (`wlan0`) for campus uplink; USB Wi-Fi is fallback only. Remote shell through Raspberry Pi Connect is working. This laptop often cannot ping the campus Wi-Fi address.
 
-The crossover is in use. The printer’s confirmed default address is `192.168.50.1/24` on `eth0`, MAC `0a:c3:f2:0e:4c:90`, link-local `fe80::68da:74ea:6336:d7f3`. That address is configured on the printer. During the laptop crossover test this machine was set to `192.168.50.2/24`, and Moonraker and the web UI answered at `192.168.50.1`. The Pi’s Ethernet facing the printer was left on the Raspberry Pi default, which is a DHCP client. A DHCP server on the laptop addresses that Pi link. It does not assign the printer address. The Pi also hosts the camera.
+The crossover is in use. The printer’s confirmed default address is `192.168.50.1/24` on `eth0`, MAC `0a:c3:f2:0e:4c:90`, link-local `fe80::68da:74ea:6336:d7f3`. That address is configured on the printer. During the laptop crossover test this machine was set to `192.168.50.2/24`, and Moonraker and the web UI answered at `192.168.50.1`. The Pi’s Ethernet facing the printer was left on the Raspberry Pi default, which is a DHCP client. A DHCP server on the laptop addresses that Pi link. It does not assign the printer address. The Pi also hosts the camera (Player One Uranus-M PRO on USB; see [camera/README.md](../camera/README.md)).
 
 ## Hardware
 
 The nozzle is off, and the Z-axis limit switch left with it. A replacement switch is the hard stop that keeps the camera off the wells and sets Z.
+
+The imaging camera on the gateway is a **Player One Uranus-M PRO** (`lsusb` ID `a0a0:5855`, Bus 002 Device 002 as of 11 December 2026). Detail and re-check commands are in [camera/README.md](../camera/README.md).
 
 The camera mount is sound. The round camera interface overconstrains it. The next look is the camera’s existing flats, which lie in the camera plane. That simplifies the camera mount and requires a longer filter mount and an extended flange face. A three-point constraint stays a later option.
 
