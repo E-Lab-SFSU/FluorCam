@@ -11,6 +11,7 @@ __pycache__/
 .venv/
 venv/
 instrument/gateway/.venv/
+instrument/camera/.venv/
 
 # Live spool is on the gateway, never the repo
 /fluorcam-data/

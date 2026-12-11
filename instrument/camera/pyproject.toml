@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fluorcam-camera"
+version = "0.1.0"
+description = "FluorCam gateway camera smoke tests (Player One Uranus-M PRO)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22", "Pillow>=9.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+fluorcam-camera = "fluorcam_camera.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+markers = [
+  "live: tests that need the Player One camera and SDK on the gateway",
+]
+testpaths = ["tests"]
