@@ -6,8 +6,7 @@ Source and deep operator docs for the Sovol SV08 gantry and the Raspberry Pi 5 t
 
 - Device reference (printer host **SPI-XI**): [docs/spi-xi.md](docs/spi-xi.md)
 - Gateway stay-reachable runbook: [docs/pi-network.md](docs/pi-network.md)
-- How this repo relates to the wiki: [docs/process.md](docs/process.md)
-- Operator session report (8 Dec): [docs/meetings/meeting-status.md](docs/meetings/meeting-status.md)
+- Docs map (code repo vs wiki): [docs/process.md](docs/process.md)
 
 ## Remote access
 
