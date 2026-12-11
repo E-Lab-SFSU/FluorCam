@@ -2,9 +2,9 @@
 
 CLI procedure for the Raspberry Pi 5 gateway (`robocam`). Prefer the onboard Wi-Fi (`wlan0`) for campus uplink; a USB adapter (`wlan1`, e.g. Edimax) is fallback only. Remote shell is Raspberry Pi Connect. Topology and access are in [spi-xi.md](spi-xi.md).
 
-Preferred bringup path: laptop and Pi on a small router LAN (router is the DHCP server) for SSH and file transfer, then onboard Wi-Fi for campus. Templates live in [scripts/pi-wifi-watchdog/](../scripts/pi-wifi-watchdog/); copy them onto the Pi by hand. They are not auto-deployed. Do not store Wi-Fi SSID or password in this repo.
+Preferred bringup path: laptop and Pi on a small router LAN (router is the DHCP server) for SSH and file transfer, then onboard Wi-Fi for campus. Templates live in [scripts/pi-wifi-watchdog/](../scripts/pi-wifi-watchdog/); copy them onto the Pi by hand for first bringup. Application software (health collector) uses git pull + [deploy-gateway.md](deploy-gateway.md). Do not store Wi-Fi SSID or password in this repo.
 
-A one-shot script that applies eth0 DHCP, stay-awake, Wi-Fi powersave, and the watchdog is [scripts/pi-gateway-harden.sh](../scripts/pi-gateway-harden.sh). Copy it with the watchdog templates, then on the Pi: `WD_SRC=$HOME/pi-wifi-watchdog bash pi-gateway-harden.sh`.
+A one-shot script that applies eth0 DHCP, stay-awake, Wi-Fi powersave, and the watchdog is [scripts/pi-gateway-harden.sh](../scripts/pi-gateway-harden.sh). Copy it with the watchdog templates, then on the Pi: `WD_SRC=$HOME/pi-wifi-watchdog bash pi-gateway-harden.sh`. Health logging design: [health-logging.md](health-logging.md).
 
 ## eth0 unmanaged (Bookworm)
 

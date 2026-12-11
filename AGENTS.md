@@ -4,6 +4,6 @@ FluorCam instrument repo (code + deep operator docs). Collaboration SSOT is the 
 
 1. Read [docs/glossary.md](docs/glossary.md) for gateway / gantry / SPI-XI / camera / link.
 2. Follow project skills:
-   - [`.cursor/skills/fluorcam-structure/SKILL.md`](.cursor/skills/fluorcam-structure/SKILL.md) — where files go; wiki vs `docs/`
+   - [`.cursor/skills/fluorcam-structure/SKILL.md`](.cursor/skills/fluorcam-structure/SKILL.md) — where files go; wiki vs `docs/` vs `data/`
    - [`.cursor/skills/fluorcam-house-style/SKILL.md`](.cursor/skills/fluorcam-house-style/SKILL.md) — terminology, tone, no secrets, no AI commit trailers
-3. Docs map: [docs/process.md](docs/process.md).
+3. Docs map: [docs/process.md](docs/process.md). Published campaign data: [data/README.md](data/README.md).

@@ -1,0 +1,17 @@
+# Bulk media — never commit
+**/raw/
+**/processed/
+
+# Common large image / cube extensions if dropped outside raw/processed
+*.fits
+*.fit
+*.fts
+*.tiff
+*.tif
+*.npy
+*.npz
+*.h5
+*.hdf5
+
+# Do not ignore manifests, jsonl, md, or Campaign 1 plot.png under runs/
+!campaigns/**/runs/**/plot.png

@@ -13,6 +13,27 @@ log() {
 	printf '%s\n' "$*"
 }
 
+# Optional Campaign 1 health JSONL emit (set HEALTH_EMIT=1 and/or HEALTH_JSONL).
+emit_health_event() {
+	_kind="$1"
+	_severity="$2"
+	_detail_json="$3"
+	_path="${HEALTH_JSONL:-$HOME/fluorcam-data/live/health-logging/health.jsonl}"
+	case "${HEALTH_EMIT:-}" in
+	1 | true | yes | on) ;;
+	*)
+		# Auto-enable if the live health spool already exists (collector deployed).
+		if [ ! -d "$(dirname "$_path")" ]; then
+			return 0
+		fi
+		;;
+	esac
+	_ts="$(date -u +"%Y-%m-%dT%H:%M:%S+00:00" 2>/dev/null || date -u +"%Y-%m-%dT%H:%M:%SZ")"
+	mkdir -p "$(dirname "$_path")" 2>/dev/null || true
+	printf '{"detail":%s,"event_kind":"%s","kind":"event","severity":"%s","source":"network","ts":"%s"}\n' \
+		"$_detail_json" "$_kind" "$_severity" "$_ts" >>"$_path" 2>/dev/null || true
+}
+
 resolve_gateway() {
 	ip -4 route show default 2>/dev/null | awk '/default/ {print $3; exit}'
 }
@@ -68,8 +89,12 @@ fi
 
 if nmcli connection up "$CONN"; then
 	log "wifi-watchdog: brought up connection $CONN"
+	emit_health_event wifi_reconnect warning \
+		"{\"connection\":\"$CONN\",\"iface\":\"${IFACE:-}\",\"target\":\"$TARGET\"}"
 	exit 0
 fi
 
 log "wifi-watchdog: nmcli connection up $CONN failed"
+emit_health_event wifi_reconnect_failed error \
+	"{\"connection\":\"$CONN\",\"iface\":\"${IFACE:-}\",\"target\":\"$TARGET\"}"
 exit 1
