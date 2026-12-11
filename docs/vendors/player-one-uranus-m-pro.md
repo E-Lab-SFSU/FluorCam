@@ -27,6 +27,7 @@ Imaging **camera** on the **gateway** over USB. Not attached to the gantry host.
 ## How we use it
 
 - Lab identity and re-check: [`instrument/camera/README.md`](../../instrument/camera/README.md)
-- Control stack (planned): Player One SDK / Picamera2 / OpenCV on the gateway
+- SDK install on gateway: download Linux Camera SDK from the software page above, then `bash scripts/install-playerone-sdk.sh <sdk-zip>` → `~/fluorcam-data/sdk/playerone/` + udev ([`scripts/README.md`](../../scripts/README.md))
+- Control stack: Player One SDK ctypes wrapper in `instrument/camera` (`fluorcam_camera grab-mean`); Picamera2 / OpenCV may follow
 - Mechanical: `instrument/cad/player-one/`, `instrument/cad/camera-mount/`
 - Bringup note: current lab PSU may be under-rated vs vendor cooling guidance — track on the wiki Bringup list

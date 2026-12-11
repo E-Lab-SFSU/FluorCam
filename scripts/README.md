@@ -2,6 +2,18 @@
 
 Operator scripts run from the laptop or the Pi. They cover setup and capture follow-up, such as the Player One SDK installer and raw-burst reconstruction.
 
+## Player One Camera SDK
+
+`install-playerone-sdk.sh` — unpack the vendor Linux Camera SDK zip/dir onto the gateway, install `libPlayerOneCamera.so` under `~/fluorcam-data/sdk/playerone/`, write `env.sh`, and install udev rules for USB `a0a0`. There is no stable direct download URL; get the archive from [Player One software](https://player-one-astronomy.com/service/software/) first.
+
+```bash
+cd ~/src/FluorCam
+bash scripts/install-playerone-sdk.sh ~/Downloads/PlayerOne_Camera_SDK_Linux_*.zip
+. ~/fluorcam-data/sdk/playerone/env.sh
+```
+
+Optional: `SYSTEM=1` also copies the `.so` into `/usr/local/lib`. Details: [instrument/camera/README.md](../instrument/camera/README.md), [docs/vendors/player-one-uranus-m-pro.md](../docs/vendors/player-one-uranus-m-pro.md).
+
 ## Gateway health deploy (Campaign 1)
 
 `deploy-gateway-health.sh` — on the gateway (lab LAN SSH or Raspberry Pi Connect): `git pull`, install `instrument/gateway` health package into `~/fluorcam-data/live/health-logging/venv`, **run `python -m health validate`**, then enable the user systemd timer. Validation failure aborts deploy (`SKIP_VALIDATE=1` to bypass). Full procedure: [docs/deploy-gateway.md](../docs/deploy-gateway.md).
