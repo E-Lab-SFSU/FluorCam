@@ -1,6 +1,6 @@
 # FluorCam
 
-A version of [StentorCam](https://github.com/E-Lab-SFSU/StentorCam) that makes use of fluorescent lighting. Part of the [E-Lab-SFSU](https://github.com/E-Lab-SFSU) open research lab at SFSU.
+A fluorescence-imaging adaptation of [StentorCam](https://github.com/E-Lab-SFSU/StentorCam) using targeted excitation and a high-sensitivity astronomy camera to capture emission. Part of the [E-Lab-SFSU](https://github.com/E-Lab-SFSU) open research lab at SFSU.
 
 Source and deep operator docs for the Sovol SV08 **gantry** (motion stage) and the Raspberry Pi 5 **gateway** that commands motion and processes the camera. Instrument trees live under [`instrument/`](instrument/). Collaboration pages (goals, bringup status, meeting minutes) live on the [project wiki](https://github.com/E-Lab-SFSU/FluorCam/wiki).
 

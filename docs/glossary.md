@@ -5,12 +5,13 @@ Canonical terms for FluorCam. Prefer these in new docs and code comments.
 | Term | Meaning |
 |------|---------|
 | **FluorCam** | The instrument / this project |
+| **Fluorescence imaging** | Excitation of fluorophores at a matched wavelength, then capture of weaker Stokes-shifted emission with the astronomy camera (not room “fluorescent lighting”) |
 | **Gateway** | Raspberry Pi 5 (`robocam`); **experiment orchestrator** — session code, camera stack, gantry commands, lighting commands, campus uplink / remote access |
 | **Gantry** | Sovol SV08 used as a **motion stage** to move the camera (not as a print workflow) |
 | **SPI-XI** | Hostname / OS image on the gantry host (`sovol`); Klipper/Moonraker live here |
 | **Camera** | Player One Uranus-M PRO on **USB to the gateway** |
 | **Link** | **Direct Ethernet** between gateway `eth0` and gantry `eth0` (`192.168.50.1` on SPI-XI) |
-| **Lighting** | TBD excitation / illumination path; **commanded by the gateway**; may be actuated via gantry Klipper IO, an aux Klipper MCU, or a separate Pi-attached controller (see [lighting-control-options.md](lighting-control-options.md)) |
+| **Lighting** | TBD wavelength-specific **excitation** path for fluorescence; **commanded by the gateway**; may be actuated via gantry Klipper IO, an aux Klipper MCU, or a separate Pi-attached controller (see [lighting-control-options.md](lighting-control-options.md)) |
 
 ## Topology
 
