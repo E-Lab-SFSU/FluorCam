@@ -23,7 +23,7 @@ cd ~/src
 git clone https://github.com/E-Lab-SFSU/FluorCam.git
 ```
 
-Use SSH remote if the Pi has deploy keys configured; otherwise HTTPS. For publishing runs from the gateway, operators may share a git credential/key on the device (no secrets in this repo) so a teammate can `git push` after `health sync --prepare` or Campaign 2 preview commits.
+Use SSH remote if the Pi has deploy keys configured; otherwise HTTPS. For publishing runs from the gateway, operators may share a git credential/key on the device (no secrets in this repo) so a teammate can `git push` after `health sync --prepare` or Campaign 2 imaging preview commits.
 
 ## Validate sensors before deploy
 

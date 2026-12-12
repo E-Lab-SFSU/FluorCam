@@ -107,7 +107,7 @@ git commit -m "data: health-logging run <stamp>"
 git push
 ```
 
-Team review: `git pull`. Future imaging campaigns use the same `data/campaigns/<id>/runs/` shape but publish **metadata only** (`raw/` / `processed/` gitignored) — see [data/README.md](../data/README.md).
+Team review: `git pull`. Campaign 2 imaging uses the same `data/campaigns/<id>/runs/` shape ([data/campaigns/imaging/](../data/campaigns/imaging/)): small first-light previews may be in git; later bulk publishes **metadata only** (`raw/` / `processed/` gitignored) — see [data/README.md](../data/README.md).
 
 ## Wi-Fi watchdog events
 
