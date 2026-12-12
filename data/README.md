@@ -22,12 +22,14 @@ data/
 | Manifests / metadata | Yes |
 | Small text telemetry (JSONL, CSV, SUMMARY.md) | Yes |
 | Small derived plots for health-logging | Yes |
+| Small preview PNGs for camera-first-light | Yes |
 | `raw/` and `processed/` image trees | **No** (gitignored) |
 | Live collector spool on the gateway | **No** (`~/fluorcam-data/live/…`) |
 
-Future imaging campaigns use the same run folder shape. Publish **metadata only** to GitHub; keep bulk images on instrument/lab storage and record paths (and optional checksums) in `manifest.json`.
+Campaign 2 (first-light) may publish a **small** preview PNG + manifest. Later imaging campaigns use the same run folder shape but publish **metadata only** to GitHub; keep bulk images on instrument/lab storage and record paths (and optional checksums) in `manifest.json`.
 
 ## Campaigns
 
 - [health-logging](campaigns/health-logging/) — Campaign 1 (small text + plot)
-- [imaging](campaigns/imaging/) — stub for later campaigns
+- [camera-first-light](campaigns/camera-first-light/) — Campaign 2 (small preview + manifest)
+- [imaging](campaigns/imaging/) — stub for later bulk imaging (metadata only)

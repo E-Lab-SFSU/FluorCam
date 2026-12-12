@@ -9,9 +9,9 @@ Source and deep operator docs for the Sovol SV08 **gantry** (motion stage) and t
 - Gantry host dump (**SPI-XI**): [docs/spi-xi.md](docs/spi-xi.md)
 - Gateway stay-reachable runbook: [docs/pi-network.md](docs/pi-network.md)
 - Health logging (Campaign 1): [docs/health-logging.md](docs/health-logging.md) · deploy: [docs/deploy-gateway.md](docs/deploy-gateway.md)
-- Published campaign data: [data/](data/) (health runs under `data/campaigns/health-logging/`)
+- Published campaign data: [data/](data/) — Campaign 1 `health-logging/`, Campaign 2 `camera-first-light/`
 - Docs map (code repo vs wiki): [docs/process.md](docs/process.md)
-- Wiki campaign: [Campaign-Health-Logging](https://github.com/E-Lab-SFSU/FluorCam/wiki/Campaign-Health-Logging)
+- Wiki: [Campaign-Health-Logging](https://github.com/E-Lab-SFSU/FluorCam/wiki/Campaign-Health-Logging) (C1) · [Campaign-Camera-First-Light](https://github.com/E-Lab-SFSU/FluorCam/wiki/Campaign-Camera-First-Light) (C2)
 
 ## Remote access
 

@@ -1,6 +1,8 @@
 # Campaign: imaging (stub)
 
-Future fluorescent imaging campaigns will use:
+Later **bulk** fluorescent imaging (not Campaign 2). First-light lives under [`../camera-first-light/`](../camera-first-light/) and the wiki [Campaign-Camera-First-Light](https://github.com/E-Lab-SFSU/FluorCam/wiki/Campaign-Camera-First-Light).
+
+Future imaging campaigns will use:
 
 ```text
 runs/<run-id>/

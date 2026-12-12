@@ -2,6 +2,8 @@
 
 Camera control that runs on the **gateway** (Raspberry Pi 5). Hardware is the Player One Uranus-M PRO (**mono** IMX585). Full control stack (SDK / Picamera2 / OpenCV backends for exposure, gain, stills, raw burst) will grow under `src/`.
 
+**Campaign 2 (first-light):** wiki [Campaign-Camera-First-Light](https://github.com/E-Lab-SFSU/FluorCam/wiki/Campaign-Camera-First-Light) · published previews [data/campaigns/camera-first-light/](../../data/campaigns/camera-first-light/).
+
 Terms: [docs/glossary.md](../../docs/glossary.md). Instrument layout: [../README.md](../README.md). Vendor notes: [docs/vendors/player-one-uranus-m-pro.md](../../docs/vendors/player-one-uranus-m-pro.md).
 
 ## Hardware on the gateway
