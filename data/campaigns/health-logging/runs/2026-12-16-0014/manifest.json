@@ -1,0 +1,24 @@
+{
+  "campaign": "health-logging",
+  "created_utc": "2026-12-16T00:14:41.881414+00:00",
+  "files": [
+    {
+      "bytes": 6959650,
+      "path": "health.jsonl",
+      "role": "telemetry"
+    },
+    {
+      "bytes": 281,
+      "path": "SUMMARY.md",
+      "role": "summary"
+    },
+    {
+      "bytes": 117056,
+      "path": "plot.png",
+      "role": "plot"
+    }
+  ],
+  "git_policy": "small_text_and_metadata",
+  "run_id": "2026-12-16-0014",
+  "schema": "fluorcam.data.run.v1"
+}
