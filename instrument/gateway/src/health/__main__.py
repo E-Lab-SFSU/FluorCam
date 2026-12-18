@@ -27,6 +27,11 @@ def build_parser() -> argparse.ArgumentParser:
     sync.add_argument("--prepare", action="store_true", default=True, help="Prepare bundle (default)")
     sync.add_argument("--out-root", type=Path, default=None, help="Override runs/ directory")
     sync.add_argument("--skip-plot", action="store_true")
+    sync.add_argument(
+        "--since-last",
+        action="store_true",
+        help="Only records newer than the newest published run; write nothing if none",
+    )
 
     dash = sub.add_parser("dashboard", help="Write stretch static HTML dashboard")
     dash.add_argument("--output", type=Path, default=None)
@@ -71,7 +76,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.cmd == "sync":
         from health.sync import prepare_bundle
 
-        dest = prepare_bundle(cfg, out_root=args.out_root, skip_plot=args.skip_plot)
+        dest = prepare_bundle(
+            cfg, out_root=args.out_root, skip_plot=args.skip_plot, since_last=args.since_last
+        )
+        if dest is None:
+            print("no new records since last published run; nothing to publish")
+            return 0
         print(dest)
         print("Commit and push this directory (see PUBLISH.md). Do not use Teams/OneDrive for data.")
         return 0

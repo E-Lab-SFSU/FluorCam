@@ -67,11 +67,24 @@ if [[ "$DATA_DIR" != "$DEFAULT_LIVE" ]]; then
 	sed -i "s|%h/fluorcam-data/live/health-logging|$DATA_DIR|g" "$USER_UNIT_DIR/fluorcam-health.service"
 fi
 
+install -m 644 "$UNIT_SRC/fluorcam-health-publish.timer" "$USER_UNIT_DIR/fluorcam-health-publish.timer"
+sed "s|@REPO_ROOT@|$REPO_ROOT|g" "$UNIT_SRC/fluorcam-health-publish.service" \
+	>"$USER_UNIT_DIR/fluorcam-health-publish.service"
+if [[ "$DATA_DIR" != "$DEFAULT_LIVE" ]]; then
+	sed -i "s|%h/fluorcam-data/live/health-logging|$DATA_DIR|g" "$USER_UNIT_DIR/fluorcam-health-publish.service"
+fi
+
 systemctl --user daemon-reload
 systemctl --user enable --now fluorcam-health.timer
 systemctl --user start fluorcam-health.service || true
 
+# Auto-publish pushes to GitHub with the gateway's git credential: opt in.
+if [[ "${AUTO_PUBLISH:-0}" == "1" ]]; then
+	systemctl --user enable --now fluorcam-health-publish.timer
+	echo "deploy-gateway-health: auto-publish enabled (daily ~06:00)"
+fi
+
 echo "deploy-gateway-health: timer status"
 systemctl --user --no-pager status fluorcam-health.timer fluorcam-health.service || true
 echo "deploy-gateway-health: done. JSONL → $DATA_DIR/health.jsonl"
-echo "  Publish: python -m health sync --prepare  then git add/commit/push data/campaigns/health-logging/runs/<stamp>"
+echo "  Publish: bash scripts/publish-gateway-health.sh  (or AUTO_PUBLISH=1 on deploy for a daily timer)"

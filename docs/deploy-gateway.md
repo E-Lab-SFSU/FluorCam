@@ -78,11 +78,25 @@ Publish a run (after collection):
 
 ```bash
 cd ~/src/FluorCam
-~/fluorcam-data/live/health-logging/venv/bin/python -m health sync --prepare
-git add data/campaigns/health-logging/runs/<stamp>
-git commit -m "data: health-logging run <stamp>"
-git push
+bash scripts/publish-gateway-health.sh
 ```
+
+The script pulls, runs `health sync --since-last` (only records newer than the newest published run, so runs do not repeat data), commits the run and pushes. It does nothing if there is nothing new, and it pushes any run left unpushed by an earlier network drop. It needs `git config user.name` / `user.email` and the git credential already on the gateway.
+
+### Auto-publish (daily timer)
+
+Publishing then needs no remote shell. The gateway pushes outbound, so it works when only one member can reach the device through Raspberry Pi Connect.
+
+```bash
+cd ~/src/FluorCam
+AUTO_PUBLISH=1 bash scripts/deploy-gateway-health.sh
+systemctl --user list-timers fluorcam-health-publish.timer
+journalctl --user -u fluorcam-health-publish.service -n 30 --no-pager
+```
+
+The timer runs daily at about 06:00 (gateway local time) and catches up after downtime. Disable: `systemctl --user disable --now fluorcam-health-publish.timer`.
+
+Runs published before auto-publish (`2026-12-12-0014`, `2026-12-16-0014`, `2026-12-16-0031`) are full copies of the spool. Auto-published runs are incremental: `manifest.json` carries `since_ts`, the last record time of the run before.
 
 ## Entry: lab router LAN
 

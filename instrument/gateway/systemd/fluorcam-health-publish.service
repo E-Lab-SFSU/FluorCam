@@ -1,0 +1,9 @@
+[Unit]
+Description=FluorCam health publish to GitHub (oneshot)
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-%h/fluorcam-data/live/health-logging/health.env
+# deploy-gateway-health.sh replaces @REPO_ROOT@ with the gateway's checkout.
+ExecStart=/usr/bin/env bash @REPO_ROOT@/scripts/publish-gateway-health.sh
