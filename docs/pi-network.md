@@ -1,6 +1,6 @@
 # Gateway Pi stay reachable
 
-CLI procedure for the Raspberry Pi 5 gateway (`robocam`). Prefer the onboard Wi-Fi (`wlan0`) for campus uplink; a USB adapter (`wlan1`, e.g. Edimax) is fallback only. Remote shell is Raspberry Pi Connect. Topology and access are in [spi-xi.md](spi-xi.md).
+CLI procedure for the Raspberry Pi 5 gateway (`robocam`). Prefer the onboard Wi-Fi (`wlan0`) for campus uplink; a USB adapter (`wlan1`, e.g. Edimax) is fallback only. Remote shell is Raspberry Pi Connect (one user on the free tier); team SSH over Tailscale is in [Remote access for the team](#remote-access-for-the-team-tailscale). Topology and access are in [spi-xi.md](spi-xi.md).
 
 Preferred bringup path: laptop and Pi on a small router LAN (router is the DHCP server) for SSH and file transfer, then onboard Wi-Fi for campus. Templates live in [scripts/pi-wifi-watchdog/](../scripts/pi-wifi-watchdog/); copy them onto the Pi by hand for first bringup. Application software (health collector) uses git pull + [deploy-gateway.md](deploy-gateway.md). Do not store Wi-Fi SSID or password in this repo.
 
@@ -200,3 +200,89 @@ Campus Wi-Fi addresses change with DHCP; this laptop often cannot ping them. Day
 ## Without the Ethernet cable
 
 If you already have a shell on the Pi (Connect or keyboard), skip sections A–B transfer via `scp` and instead copy the templates however you can. Then run inventory through verify from **C. Wi-Fi bringup**, including powersave, dual-homed env if both links are up, the timer, and Connect linger.
+
+## Remote access for the team (Tailscale)
+
+Raspberry Pi Connect on the free tier allows one user. To let every member SSH to the gateway from anywhere, join the gateway and each member's laptop to a Tailscale network and use the gateway's normal OpenSSH server over it. Connect stays as the fallback.
+
+Clear Tailscale with Ray / campus IT before installing. It reaches the gateway through outbound connections, past the campus firewall. Track approval and the owning account on the wiki [Bringup](https://github.com/E-Lab-SFSU/FluorCam/wiki/Bringup) page, not here.
+
+```mermaid
+flowchart LR
+  member["Member laptop"] -->|"SSH over Tailscale, tcp:22 only"| gateway["Gateway (robocam)"]
+  gateway -->|"link, 192.168.50.1"| gantry["Gantry (SPI-XI)"]
+```
+
+### 1. Policy (admin console, once)
+
+Replace the default policy, which lets every device reach every other. Members may reach only SSH on the gateway; the gateway may start nothing on the network.
+
+```json
+{
+  "tagOwners": {
+    "tag:gateway": ["autogroup:admin"]
+  },
+  "grants": [
+    {
+      "src": ["autogroup:member"],
+      "dst": ["tag:gateway"],
+      "ip": ["tcp:22"]
+    }
+  ]
+}
+```
+
+Turn on two-factor authentication for the account that owns the network. Optional: Tailnet Lock, so new devices need approval from a trusted device as well as the account.
+
+### 2. Gateway (as `robocam`, through Connect or lab LAN SSH)
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --hostname=fluorcam-gateway --advertise-tags=tag:gateway
+```
+
+Open the login URL it prints and sign in as a network admin. Tagged devices do not expire, so the gateway stays joined.
+
+| Do not | Why |
+|--------|-----|
+| `--ssh` | Tailscale SSH has had privilege-escalation bugs; use OpenSSH with keys |
+| `--advertise-routes=192.168.50.0/24` | Would expose the link and gantry (Moonraker has no login) to the network |
+| `--advertise-exit-node` | Not needed; routes members' traffic through campus |
+
+Keep Tailscale current (`sudo apt-get update && sudo apt-get install --only-upgrade tailscale`) and watch the [security bulletins](https://tailscale.com/security-bulletins).
+
+### 3. Members (each laptop)
+
+1. Accept the invite from the admin console, install Tailscale, sign in.
+2. Make a key if you have none: `ssh-keygen -t ed25519`.
+3. Send the **public** key (`~/.ssh/id_ed25519.pub`) to someone with gateway access. Never send the private key.
+
+On the gateway, append each public key as one line:
+
+```bash
+install -d -m 700 ~/.ssh
+cat >> ~/.ssh/authorized_keys    # paste key, then Ctrl-D
+chmod 600 ~/.ssh/authorized_keys
+```
+
+### 4. Connect
+
+```bash
+tailscale status                       # gateway listed as fluorcam-gateway
+ssh robocam@fluorcam-gateway
+```
+
+From the gateway, reach the gantry as before: `ssh sovol@192.168.50.1`.
+
+### 5. Optional: keys only
+
+After **every** member has logged in with a key, turn off password login. Keep Connect signed in as the way back if this goes wrong.
+
+```bash
+echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/10-keys-only.conf
+sudo sshd -t && sudo systemctl reload ssh
+```
+
+### Remove a member
+
+Remove them in the admin console and delete their line from `~/.ssh/authorized_keys` on the gateway.
