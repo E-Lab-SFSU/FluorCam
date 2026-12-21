@@ -203,86 +203,79 @@ If you already have a shell on the Pi (Connect or keyboard), skip sections A–B
 
 ## Remote access for the team (Tailscale)
 
-Raspberry Pi Connect on the free tier allows one user. To let every member SSH to the gateway from anywhere, join the gateway and each member's laptop to a Tailscale network and use the gateway's normal OpenSSH server over it. Connect stays as the fallback.
+Raspberry Pi Connect on the free tier allows one user. To let members SSH to the gateway from anywhere, the gateway and each member's laptop join a Tailscale network, and Tailscale's own SSH server (Tailscale SSH) handles login. We chose Tailscale SSH because it was simplest: access follows the Tailscale account, so no keys are copied to the gateway. Connect stays as the fallback.
 
-Clear Tailscale with Ray / campus IT before installing. It reaches the gateway through outbound connections, past the campus firewall. Track approval and the owning account on the wiki [Bringup](https://github.com/E-Lab-SFSU/FluorCam/wiki/Bringup) page, not here.
+Set up 21 Dec 2026. Nehemiah owns the network; Brent is an Admin. Setup steps with screenshots, access levels, onboarding, and the control-user tests are on the wiki [Remote Access](https://github.com/E-Lab-SFSU/FluorCam/wiki/Remote-Access) page. This section is the gateway-side reference.
+
+Clear Tailscale with Ray / campus IT before installing. It reaches the gateway through outbound connections, past the campus firewall. Track approval on the wiki [Bringup](https://github.com/E-Lab-SFSU/FluorCam/wiki/Bringup) page, not here.
 
 ```mermaid
 flowchart LR
-  member["Member laptop"] -->|"SSH over Tailscale, tcp:22 only"| gateway["Gateway (robocam)"]
+  member["Member laptop"] -->|"Tailscale SSH"| gateway["Gateway (robocam, tag:robocam)"]
   gateway -->|"link, 192.168.50.1"| gantry["Gantry (SPI-XI)"]
 ```
 
-### 1. Policy (admin console, once)
+### 1. Policy (admin console)
 
-Replace the default policy, which lets every device reach every other. Members may reach only SSH on the gateway; the gateway may start nothing on the network.
+Tag the gateway `tag:robocam` and write Tailscale SSH rules against the tag. The rule in use (Access controls → Policies → Tailscale SSH), as policy JSON:
 
 ```json
 {
   "tagOwners": {
-    "tag:gateway": ["autogroup:admin"]
+    "tag:robocam": ["autogroup:admin"]
   },
-  "grants": [
+  "ssh": [
     {
-      "src": ["autogroup:member"],
-      "dst": ["tag:gateway"],
-      "ip": ["tcp:22"]
+      "action": "check",
+      "src": ["autogroup:admin"],
+      "dst": ["tag:robocam"],
+      "users": ["autogroup:nonroot", "root"]
     }
   ]
 }
 ```
 
-Turn on two-factor authentication for the account that owns the network. Optional: Tailnet Lock, so new devices need approval from a trusted device as well as the account.
+`"action": "check"` is check mode: the user must have signed in to Tailscale recently before the session opens. Keep it on any rule that allows `root`.
+
+Still open:
+
+- **Broad per-user rule, to revisit:** a rule from one admin's user to `autogroup:tagged` (as `autogroup:nonroot`) is also in place. It reaches every tagged machine on the network, not only the gateway. Narrow it to `tag:robocam` or remove it, since the admin rule already covers that user.
+- **Non-admin levels:** development, operation, and observation rules are not written yet (see the wiki page).
+- **Network rules:** Tailscale SSH rules decide who may log in; the general access rules (Policies → General access rules) decide what traffic reaches the gateway at all. Limit members to `tcp:22` on `tag:robocam` when those are tightened.
+
+Turn on two-factor authentication for the account that owns the network.
 
 ### 2. Gateway (as `robocam`, through Connect or lab LAN SSH)
 
 ```bash
 curl -fsSL https://tailscale.com/install.sh | sh
-sudo tailscale up --hostname=fluorcam-gateway --advertise-tags=tag:gateway
+sudo tailscale up --ssh --hostname=robocam --advertise-tags=tag:robocam
 ```
 
-Open the login URL it prints and sign in as a network admin. Tagged devices do not expire, so the gateway stays joined.
+Open the login URL it prints and sign in as a network admin. A gateway joined without `--advertise-tags` can be tagged afterwards in the console (Machines → ⋯ → Edit ACL tags). Tagged devices do not expire, so the gateway stays joined. On a gateway already joined without `--ssh`, turn it on with `sudo tailscale set --ssh`.
 
 | Do not | Why |
 |--------|-----|
-| `--ssh` | Tailscale SSH has had privilege-escalation bugs; use OpenSSH with keys |
 | `--advertise-routes=192.168.50.0/24` | Would expose the link and gantry (Moonraker has no login) to the network |
 | `--advertise-exit-node` | Not needed; routes members' traffic through campus |
 
-Keep Tailscale current (`sudo apt-get update && sudo apt-get install --only-upgrade tailscale`) and watch the [security bulletins](https://tailscale.com/security-bulletins).
+Tailscale SSH runs inside `tailscaled` and has had privilege-escalation bugs. Keep Tailscale current (`sudo apt-get update && sudo apt-get install --only-upgrade tailscale`) and watch the [security bulletins](https://tailscale.com/security-bulletins). The gateway's OpenSSH server stays on for lab LAN SSH.
 
 ### 3. Members (each laptop)
 
-1. Accept the invite from the admin console, install Tailscale, sign in.
-2. Make a key if you have none: `ssh-keygen -t ed25519`.
-3. Send the **public** key (`~/.ssh/id_ed25519.pub`) to someone with gateway access. Never send the private key.
-
-On the gateway, append each public key as one line:
-
-```bash
-install -d -m 700 ~/.ssh
-cat >> ~/.ssh/authorized_keys    # paste key, then Ctrl-D
-chmod 600 ~/.ssh/authorized_keys
-```
+Accept the invite from the admin console, install Tailscale, and sign in. No SSH key is needed: Tailscale SSH authenticates the Tailscale account.
 
 ### 4. Connect
 
 ```bash
-tailscale status                       # gateway listed as fluorcam-gateway
-ssh robocam@fluorcam-gateway
+tailscale status                       # gateway listed as robocam
+ssh robocam@robocam
 ```
+
+Or use **SSH…** next to the machine in the admin console for a browser shell. Each browser session adds a short-lived `tailscale-ssh-console-…` machine to the list; these expire on their own.
 
 From the gateway, reach the gantry as before: `ssh sovol@192.168.50.1`.
 
-### 5. Optional: keys only
-
-After **every** member has logged in with a key, turn off password login. Keep Connect signed in as the way back if this goes wrong.
-
-```bash
-echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/10-keys-only.conf
-sudo sshd -t && sudo systemctl reload ssh
-```
-
 ### Remove a member
 
-Remove them in the admin console and delete their line from `~/.ssh/authorized_keys` on the gateway.
+Remove them in the admin console (Users → ⋯ → Remove). Their Tailscale SSH access ends at once; there are no keys on the gateway to clean up.

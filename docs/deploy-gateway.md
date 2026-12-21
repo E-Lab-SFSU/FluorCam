@@ -10,7 +10,7 @@ Stay-reachable bringup (harden + Wi-Fi watchdog) remains in [pi-network.md](pi-n
 |------|-----|------|
 | Lab router LAN SSH | Any member with SSH to `robocam@PI_ETH_IP` | Preferred when in lab |
 | Raspberry Pi Connect remote shell | Member signed into Connect on the device | Remote; today often one holder |
-| SSH over Tailscale | Any member on the team Tailscale network with a key on the gateway | Remote; see [pi-network.md](pi-network.md#remote-access-for-the-team-tailscale) |
+| Tailscale SSH | Members with an SSH rule for `tag:robocam` (admins today) | Remote; see [pi-network.md](pi-network.md#remote-access-for-the-team-tailscale) |
 
 Team **review** of health data does not require deploy access — `git pull` and open `data/campaigns/health-logging/runs/<stamp>/` (wiki [Campaign-Health-Logging](https://github.com/E-Lab-SFSU/FluorCam/wiki/Campaign-Health-Logging)). Microsoft Teams is coordination only, not a data path.
 
