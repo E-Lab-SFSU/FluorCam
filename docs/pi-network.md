@@ -239,7 +239,7 @@ Tag the gateway `tag:robocam` and write Tailscale SSH rules against the tag. The
 
 Still open:
 
-- **Broad per-user rule, to revisit:** a rule from one admin's user to `autogroup:tagged` (as `autogroup:nonroot`) is also in place. It reaches every tagged machine on the network, not only the gateway. Narrow it to `tag:robocam` or remove it, since the admin rule already covers that user.
+- **Broad per-user rule, to narrow:** a rule from one admin's user to `autogroup:tagged` (as `autogroup:nonroot`) is also in place. It reaches every tagged machine on the network, not only the gateway. We ought to narrow it to `tag:robocam`.
 - **Non-admin levels:** development, operation, and observation rules are not written yet (see the wiki page).
 - **Network rules:** Tailscale SSH rules decide who may log in; the general access rules (Policies → General access rules) decide what traffic reaches the gateway at all. Limit members to `tcp:22` on `tag:robocam` when those are tightened.
 
