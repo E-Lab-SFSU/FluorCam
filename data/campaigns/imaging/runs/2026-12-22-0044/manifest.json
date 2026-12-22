@@ -1,0 +1,193 @@
+{
+  "schema": "fluorcam.data.run.v1",
+  "campaign": "imaging",
+  "run_id": "2026-12-22-0044",
+  "created_utc": "2026-12-22T00:44:45+00:00",
+  "kind": "focus_score_noise_test",
+  "git_policy": "small_text_and_metadata",
+  "camera": {
+    "model": "Uranus-M PRO",
+    "sensor": "IMX585",
+    "format": [
+      "RAW8",
+      "RAW16"
+    ],
+    "width": 3856,
+    "height": 2180,
+    "crop": [
+      1600,
+      1600
+    ],
+    "exposure_us": [
+      5000000,
+      3000000,
+      1800000,
+      1000000,
+      600000
+    ],
+    "gain": 389,
+    "offset": 6,
+    "exposure_source": "fixed series"
+  },
+  "target": "Siemens star on the calibration card, near best focus between sweeps c and d of run 2026-12-22-0049; ambient light",
+  "motion": "none",
+  "software": {
+    "package": "instrument/camera",
+    "capture": "capture.py",
+    "analysis": "analyze.py",
+    "scores": {
+      "old": "focus.py at e5119d4 (2x2 bin, / mean^2)",
+      "corrected": "focus.py from e946239 (4x4 bin, / contrast^2)"
+    }
+  },
+  "result": {
+    "old_rel_by_exposure_ms": {
+      "raw8": {
+        "5000": 1.0,
+        "3000": 1.076,
+        "1800": 1.221,
+        "1000": 1.437,
+        "600": 1.725
+      },
+      "raw16": {
+        "5000": 1.0,
+        "3000": 1.072,
+        "1800": 1.178,
+        "1000": 1.334,
+        "600": 1.506
+      }
+    },
+    "corrected_rel_by_exposure_ms": {
+      "raw8": {
+        "5000": 1.0,
+        "3000": 1.0,
+        "1800": 1.008,
+        "1000": 1.03,
+        "600": 1.063
+      },
+      "raw16": {
+        "5000": 1.0,
+        "3000": 1.01,
+        "1800": 1.014,
+        "1000": 1.032,
+        "600": 1.068
+      }
+    },
+    "blur_rel_raw8": {
+      "1 px": {
+        "old": 0.794,
+        "corrected": 0.96
+      },
+      "2 px": {
+        "old": 0.627,
+        "corrected": 0.866
+      },
+      "3 px": {
+        "old": 0.511,
+        "corrected": 0.774
+      }
+    }
+  },
+  "related_runs": [
+    "2026-12-22-0049"
+  ],
+  "files": [
+    {
+      "bytes": 3571,
+      "path": "NOTES.md",
+      "role": "notes"
+    },
+    {
+      "bytes": 2683,
+      "path": "analyze.py",
+      "role": "script"
+    },
+    {
+      "bytes": 801,
+      "path": "capture.py",
+      "role": "script"
+    },
+    {
+      "bytes": 519548,
+      "path": "preview.png",
+      "role": "preview"
+    },
+    {
+      "bytes": 954,
+      "path": "results.csv",
+      "role": "results"
+    }
+  ],
+  "bulk": [
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/noise-test-2026-12-21/raw16_exp00600ms.npy",
+      "bytes": 5120128,
+      "sha256": "6e961bd4db307689c03825da15c3bd0bcbd22e699d8677f855b0fc1e0ac1a2e6",
+      "format": "NumPy .npy, 1600x1600 centre crop, uint16 (RAW16)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/noise-test-2026-12-21/raw16_exp01000ms.npy",
+      "bytes": 5120128,
+      "sha256": "30ef6dc8f3a3cc1804be02194061f306384c64a40a5a4cd0dc665aa37c3a6377",
+      "format": "NumPy .npy, 1600x1600 centre crop, uint16 (RAW16)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/noise-test-2026-12-21/raw16_exp01800ms.npy",
+      "bytes": 5120128,
+      "sha256": "c087a1fb7940479ac0c1ca9675f25c37859e58672456555d3395addb7c25d0d0",
+      "format": "NumPy .npy, 1600x1600 centre crop, uint16 (RAW16)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/noise-test-2026-12-21/raw16_exp03000ms.npy",
+      "bytes": 5120128,
+      "sha256": "d89b0b73f335db98c9a134439fd19b5494554ca460391f0edcd1d4ee4b7162ea",
+      "format": "NumPy .npy, 1600x1600 centre crop, uint16 (RAW16)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/noise-test-2026-12-21/raw16_exp05000ms.npy",
+      "bytes": 5120128,
+      "sha256": "247245171eb9233e7e34414fad4bf694d0390b63be56f9bfd05275260d5f06dc",
+      "format": "NumPy .npy, 1600x1600 centre crop, uint16 (RAW16)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/noise-test-2026-12-21/raw8_exp00600ms.npy",
+      "bytes": 2560128,
+      "sha256": "7fc2c31f09afb2a1979ed156110d122916a980a1bcb044a751756c657f1c84a3",
+      "format": "NumPy .npy, 1600x1600 centre crop, uint8 (RAW8)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/noise-test-2026-12-21/raw8_exp01000ms.npy",
+      "bytes": 2560128,
+      "sha256": "ea7e8cbb455991afd8e1d3e5350be3106b2f2af030c5875fcd7c10533ce204c4",
+      "format": "NumPy .npy, 1600x1600 centre crop, uint8 (RAW8)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/noise-test-2026-12-21/raw8_exp01800ms.npy",
+      "bytes": 2560128,
+      "sha256": "1a4f7cfa683d727081c529056b4b2a446bf2d52dca1291e841b8ad853354b689",
+      "format": "NumPy .npy, 1600x1600 centre crop, uint8 (RAW8)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/noise-test-2026-12-21/raw8_exp03000ms.npy",
+      "bytes": 2560128,
+      "sha256": "3806eb32e7efaf6e8ee4c9b8d8bb8250d995b8f8b7a7a305beb48a4d43a2182b",
+      "format": "NumPy .npy, 1600x1600 centre crop, uint8 (RAW8)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/noise-test-2026-12-21/raw8_exp05000ms.npy",
+      "bytes": 2560128,
+      "sha256": "20985d7ed319cced27caa03325b0f3cba6e9798e08f83d1afba379512395b208",
+      "format": "NumPy .npy, 1600x1600 centre crop, uint8 (RAW8)"
+    }
+  ]
+}

@@ -39,8 +39,8 @@ Sweeps a and b ran from prototype scripts. Sweeps c and d ran `python -m fluorca
 
 ## What we learned
 
-- **Fading light biased the old score.** It used 2×2 binning and divided by mean². At fixed focus it rose 70% for a 7.5× drop in light, because noise read as edges. Each pass scans upward in Z, so the bias pushed the best point up (sweep c) or down (sweep b, rising light).
-- **The corrected score** uses 4×4 binning and divides by contrast² (98th − 2nd percentile). At fixed focus it rises 3% for a 3× drop in light and still falls 4% / 14% for 1 / 2 px of blur. Each fine pass is also bracketed by a reference measurement for drift. Sweep d lands between the two biased results, as expected.
+- **Fading light biased the old score.** It used 2×2 binning and divided by mean². At fixed focus it rose 70% for a 7× drop in light, because noise read as edges ([noise test](../2026-12-22-0044/)). Each pass scans upward in Z, so the bias pushed the best point up (sweep c) or down (sweep b, rising light).
+- **The corrected score** uses 4×4 binning and divides by contrast² (98th − 2nd percentile). At fixed focus it rises 3% for a 5× drop in light and still falls 4% / 13% for 1 / 2 px of blur ([noise test](../2026-12-22-0044/)). Each fine pass is also bracketed by a reference measurement for drift. Sweep d lands between the two biased results, as expected.
 - **The 0.5 mm pass is finer than the data can resolve**: samples from −2.5 to −1.0 mm agree within 0.3%. A 1 mm final step would do.
 - **The image moves sideways a little with Z** (the star shifts up-right between c and d). The camera or gantry axis is probably not quite vertical.
 - **Ambient light needs 5 s at gain 380–460**, near the auto-exposure ceiling, and is gone after sunset. Repeatable sweeps need steady light until the instrument has its own illumination.
