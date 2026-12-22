@@ -1,6 +1,6 @@
 # Camera
 
-Camera control that runs on the **gateway** (Raspberry Pi 5). Hardware is the Player One Uranus-M PRO (**mono** IMX585). Full control stack (SDK / Picamera2 / OpenCV backends for exposure, gain, stills, raw burst) will grow under `src/`.
+Camera control that runs on the **gateway** (Raspberry Pi 5). Hardware is the Player One Uranus-M PRO (**mono** IMX585). Full control stack (SDK / Picamera2 / OpenCV backends for exposure, gain, stills, raw burst) will grow under `src/`. Today: `grab-mean`, `auto-expose` and `focus-sweep`.
 
 **Campaign 2 (imaging):** wiki [Campaign-Imaging](https://github.com/E-Lab-SFSU/FluorCam/wiki/Campaign-Imaging) · published runs [data/campaigns/imaging/](../../data/campaigns/imaging/) (first-light is a phase of this campaign).
 
@@ -51,7 +51,59 @@ python3 -m venv ~/fluorcam-data/live/camera-test/venv
   --save /tmp/fluorcam-frame.png
 ```
 
-Useful flags: `--exposure-us 50000`, `--gain 100`, `--max-side 512` (smaller ROI), `--json`, `--lib /path/to/libPlayerOneCamera.so`.
+Useful flags: `--exposure-us 50000`, `--gain 100`, `--auto` (auto exposure first), `--raw16`, `--offset 6`, `--max-side 512` (smaller ROI), `--json`, `--lib /path/to/libPlayerOneCamera.so`.
+
+## Exposure and gain
+
+The instrument has no illumination of its own yet, so captures rely on ambient light, and the right settings change with the room. `auto-expose` finds them and prints them as JSON:
+
+```bash
+~/fluorcam-data/live/camera-test/venv/bin/python -m fluorcam_camera auto-expose --save /tmp/ae.png
+```
+
+It brings the 99th-percentile brightness to 70% of full scale, leaving headroom so highlights don't clip. Brightness is treated as proportional to exposure × 10^(gain/200), because gain is in 0.1 dB steps. It usually settles in 3–5 frames. The policy comes from the camera's own presets (`POAGetGainsAndOffsets`):
+
+| Setting | Value | Why |
+|---------|-------|-----|
+| Base gain | 210 | High conversion gain (HCG) and unity gain (1 e/ADU): low read noise with good dynamic range. Exposure varies first at this gain. |
+| Longest exposure | 5 s (`--auto-max-exposure-us`) | Above this, gain rises instead. |
+| Highest gain | 500 (`--auto-max-gain`) | The vendor's lowest-read-noise point. More gain adds no signal-to-noise. |
+| Shortest exposure | 100 µs | Below this, gain drops toward 0 (highest dynamic range). |
+| Offset | 3 / 6 / 120 at gain 0 / 210 / 500 | Vendor black-level presets for the chosen gain. Override with `--offset`. |
+
+If the light is out of range, the command says the scene is too dark or too bright and keeps the last settings. The camera's built-in auto exposure isn't used: it caps exposure at 1 s and controls mean brightness rather than highlights.
+
+`--raw16` captures the sensor's full 12 bits, left-aligned in 16 (the low 4 bits are always 0). RAW8 is the default.
+
+On 21 December 2026, the Siemens star under ambient room light needed 5 s at gain 376.
+
+## Focus sweep (Z on the gantry)
+
+`focus-sweep` moves the gantry in Z, scores each frame for sharpness and parks the camera at the best focus. Point the camera at a sharp target first, such as a Siemens star. Run it on the gateway:
+
+```bash
+. ~/fluorcam-data/sdk/playerone/env.sh
+~/fluorcam-data/live/camera-test/venv/bin/python -m fluorcam_camera focus-sweep \
+  --up-mm 100 --down-mm 20 --out ~/fluorcam-data/live/focus-sweep-$(date +%F)
+```
+
+The gantry has **no Z stop yet**, so the command works relative to where the camera is now:
+
+| Rule | Behavior |
+|------|----------|
+| Homing | Never homes. If Z is not homed, it declares the start position with `SET_KINEMATIC_POSITION` and releases the motors with `M84` at the end. |
+| Envelope | `--up-mm` / `--down-mm` are required. It never sends a target outside them. |
+| Axes | Z only. It never commands X or Y. |
+| Checks | Each move runs at 5 mm/s by default, waits for completion and checks Klipper's reported Z. Any error stops the sweep and releases the motors. |
+| Heater | It refuses to start unless the nozzle heater target is 0, and sets it to 0 again before moving. |
+
+Unless `--exposure-us` is given, the command auto-exposes once before the first move. It then holds those settings for the whole sweep so the frames are comparable.
+
+The search runs a 10 mm coarse walk in the improving direction, then 2 mm and 0.5 mm grids around the best point. Fine grids and the final park are approached from below to take up backlash. The score is gradient energy over the central crop, normalized by brightness.
+
+The output directory holds `log.csv`, a preview per step, `final_full.png` and `summary.json`. If the best point sits on the envelope edge, `at_limit` is true and the real peak may lie beyond it. Re-run with a wider envelope from the new position.
+
+On 21 December 2026, the Siemens star came into focus about 118 mm above the camera's starting height, with roughly 4 mm of depth of focus. Without a Z reference, that height can't be repeated yet.
 
 Unit tests (no camera):
 

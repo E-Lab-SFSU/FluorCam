@@ -5,7 +5,7 @@ Hardware and gateway software for the FluorCam instrument. Each subsystem has it
 | Path | Role |
 |------|------|
 | [`gateway/`](gateway/) | Raspberry Pi 5 orchestrator (`robocam`) — health logging, session code |
-| [`camera/`](camera/) | Player One Uranus-M PRO control (USB on the gateway); `grab-mean` smoke test |
+| [`camera/`](camera/) | Player One Uranus-M PRO control (USB on the gateway); `grab-mean` smoke test, `auto-expose`, `focus-sweep` Z focus |
 | [`gantry/`](gantry/) | Sovol SV08 / SPI-XI configs and macros (mirrored from the gantry host) |
 | [`cad/`](cad/) | Mechanical models (mounts, optics, lighting fixtures) |
 

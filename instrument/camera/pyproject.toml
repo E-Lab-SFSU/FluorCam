@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fluorcam-camera"
 version = "0.1.0"
-description = "FluorCam gateway camera smoke tests (Player One Uranus-M PRO)"
+description = "FluorCam gateway camera tools: smoke test, auto exposure, Z focus sweep (Player One Uranus-M PRO)"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.22", "Pillow>=9.0"]

@@ -20,6 +20,7 @@ POA_END = -1
 
 POA_EXPOSURE = 0
 POA_GAIN = 1
+POA_OFFSET = 7
 
 
 class POAConfigValue(Union):

@@ -13,7 +13,9 @@ from fluorcam_camera.playerone_sdk import (
     POA_EXPOSURE,
     POA_FALSE,
     POA_GAIN,
+    POA_OFFSET,
     POA_RAW8,
+    POA_RAW16,
     POA_TRUE,
     POACameraProperties,
     POAConfigValue,
@@ -49,8 +51,14 @@ def grab_frame(
     timeout_ms: Optional[int] = None,
     lib_path: Optional[str] = None,
     max_side: Optional[int] = None,
+    offset: Optional[int] = None,
+    raw16: bool = False,
 ) -> GrabResult:
-    """Open camera `index`, snap one RAW8 frame, close. Returns HxW uint8 array."""
+    """Open camera `index`, snap one frame, close.
+
+    Returns HxW uint8 (RAW8) or uint16 (RAW16) array. `offset` sets the black
+    level; None leaves the camera's current value.
+    """
     lib = load_library(lib_path)
     _bind(lib)
 
@@ -68,7 +76,8 @@ def grab_frame(
     check(lib.POAOpenCamera(cam_id), "POAOpenCamera")
     try:
         check(lib.POAInitCamera(cam_id), "POAInitCamera")
-        check(lib.POASetImageFormat(cam_id, POA_RAW8), "POASetImageFormat(RAW8)")
+        fmt = POA_RAW16 if raw16 else POA_RAW8
+        check(lib.POASetImageFormat(cam_id, fmt), "POASetImageFormat")
 
         width, height = int(props.maxWidth), int(props.maxHeight)
         if max_side is not None and max_side > 0:
@@ -90,6 +99,10 @@ def grab_frame(
         gval = POAConfigValue()
         gval.intValue = int(gain)
         check(lib.POASetConfig(cam_id, POA_GAIN, gval, POA_FALSE), "POASetConfig(GAIN)")
+        if offset is not None:
+            oval = POAConfigValue()
+            oval.intValue = int(offset)
+            check(lib.POASetConfig(cam_id, POA_OFFSET, oval, POA_FALSE), "POASetConfig(OFFSET)")
 
         check(lib.POAStartExposure(cam_id, POA_TRUE), "POAStartExposure")
         try:
@@ -104,13 +117,14 @@ def grab_frame(
             else:
                 raise TimeoutError(f"exposure not ready within {wait_ms} ms")
 
-            nbytes = width * height
+            dtype = np.dtype("<u2") if raw16 else np.dtype(np.uint8)
+            nbytes = width * height * dtype.itemsize
             buf = (c_ubyte * nbytes)()
             check(
                 lib.POAGetImageData(cam_id, buf, c_long(nbytes), wait_ms),
                 "POAGetImageData",
             )
-            frame = np.frombuffer(buf, dtype=np.uint8).reshape((height, width)).copy()
+            frame = np.frombuffer(buf, dtype=dtype).reshape((height, width)).astype(dtype.newbyteorder("="))
         finally:
             lib.POAStopExposure(cam_id)
 
