@@ -15,7 +15,7 @@ The parts suit GFP and work together:
 
 ## Wiring (one channel)
 
-Three SW-12-B4 boards in series on one BuckPuck. The gateway switches it through an optocoupler.
+Three SW-12-B4 boards in series on one BuckPuck. The gateway switches it through an optocoupler. KiCad schematic: [instrument/lighting/schematic/led-excitation.pdf](../instrument/lighting/schematic/led-excitation.pdf) ([README](../instrument/lighting/README.md)).
 
 ```text
 24 V supply (+) ─────────── VIN+    BuckPuck 3021-D-E-700

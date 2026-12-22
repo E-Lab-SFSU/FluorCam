@@ -20,3 +20,9 @@ instrument/camera/.venv/
 /tmp/
 
 # Published campaign data: see data/.gitignore (raw/processed ignored; small text + manifests tracked)
+
+# KiCad per-user and lock/backup files
+*.kicad_prl
+*.lck
+*-backups/
+fp-info-cache
