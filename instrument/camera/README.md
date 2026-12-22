@@ -96,6 +96,7 @@ The gantry has **no Z stop yet**, so the command works relative to where the cam
 | Axes | Z only. It never commands X or Y. |
 | Checks | Each move runs at 5 mm/s by default, waits for completion and checks Klipper's reported Z. Any error stops the sweep and releases the motors. |
 | Heater | It refuses to start unless the nozzle heater target is 0, and sets it to 0 again before moving. |
+| Acceleration | Capped at `--accel` (default 500 mm/s²) for the run and restored at the end. The gantry's stock 40000 mm/s² jolts the loosely mounted camera. |
 
 Unless `--exposure-us` is given, the command auto-exposes once before the first move. It then holds those settings for the whole sweep so the frames are comparable.
 
@@ -133,6 +134,7 @@ python -m fluorcam_camera center-target --home-xy --goto 220.98 319.86 --out …
 | Envelope | Every move stays within `--envelope-mm` (default 15) of the start or `--goto` point. Each move is checked against Klipper's reported position. Single corrections over `--max-step-mm` are refused. |
 | End | Always `M84`: any `G28` marks Z homed at 0, which is false. |
 | Heater | Refuses to start unless the nozzle heater target is 0. |
+| Acceleration | Capped at `--accel` (default 500 mm/s²) before any move, `G28 X Y` included, and restored at the end. At the stock 40000 mm/s², X sensorless homing slipped and the camera was likely knocked off axis. |
 
 Exposure is auto-exposed once before any move, unless `--exposure-us` is given. Output: `summary.json` (move, final offset, px/mm, µm/px, and the absolute `target_center_xy` when homed), `log.json`, a preview per step and `final_full.png`.
 

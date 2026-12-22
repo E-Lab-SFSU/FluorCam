@@ -64,6 +64,39 @@ def precheck(t: MoonrakerHttp) -> Dict[str, Any]:
     return st
 
 
+DEFAULT_ACCEL = 500.0   # mm/s^2: the SV08's stock 40000 slams the loosely mounted camera
+
+
+class AccelLimit:
+    """Lower the toolhead acceleration for a run and put the old value back.
+
+    ``SET_VELOCITY_LIMIT`` lasts until Klipper restarts, so ``restore()`` must run
+    (call it from a ``finally``). Homing moves also use this limit. ``accel`` of 0
+    or less leaves the acceleration alone. A cap above the current limit is not
+    applied: this only ever lowers it.
+    """
+
+    def __init__(self, transport: MoonrakerHttp, accel: float = DEFAULT_ACCEL) -> None:
+        self.t = transport
+        self.accel = float(accel)
+        self.previous: Optional[float] = None
+
+    def apply(self) -> Optional[float]:
+        if self.accel <= 0:
+            return None
+        current = float(self.t.query("toolhead=max_accel")["toolhead"]["max_accel"])
+        if self.accel >= current:
+            return None
+        self.t.gcode(f"SET_VELOCITY_LIMIT ACCEL={self.accel:.0f}")
+        self.previous = current
+        return current
+
+    def restore(self) -> None:
+        if self.previous is not None:
+            self.t.gcode(f"SET_VELOCITY_LIMIT ACCEL={self.previous:.0f}")
+            self.previous = None
+
+
 def mcu_steps(t: MoonrakerHttp) -> Dict[str, int]:
     """Raw MCU step counters from GET_POSITION. They run on through homing.
 

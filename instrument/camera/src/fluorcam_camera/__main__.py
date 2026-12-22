@@ -73,6 +73,8 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--out", type=Path, required=True, help="Output directory (log, previews, final frame)")
     f.add_argument("--trust-z-homing", action="store_true",
                    help="Use Klipper's Z if homed. Only with a real Z stop: today any G28 marks Z homed at 0")
+    f.add_argument("--accel", type=float, default=500.0,
+                   help="Acceleration cap in mm/s^2 for the run, restored at the end (default 500; 0 keeps it)")
     add_exposure_args(f, "Exposure stays fixed for the whole sweep so frames are comparable.")
 
     c = sub.add_parser(
@@ -105,6 +107,8 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--lib", type=str, default=None, help="Path to libPlayerOneCamera.so (or PLAYERONE_SDK_LIB)")
     c.add_argument("--moonraker", type=str, default=None, help="Moonraker URL (default gantry on the link)")
     c.add_argument("--out", type=Path, required=True, help="Output directory (log, previews, final frame)")
+    c.add_argument("--accel", type=float, default=500.0,
+                   help="Acceleration cap in mm/s^2 for the run, homing included; restored at the end (default 500; 0 keeps it)")
     add_exposure_args(c, "Exposure is chosen once, before any move.")
 
     m = sub.add_parser(
@@ -248,6 +252,22 @@ def cmd_auto_expose(args: argparse.Namespace) -> int:
     return 0
 
 
+def apply_accel(limit, log) -> None:
+    prev = limit.apply()
+    if prev is not None:
+        log(f"acceleration {prev:.0f} -> {limit.accel:.0f} mm/s^2 for the run")
+
+
+def restore_accel(limit) -> int:
+    """Put the acceleration back. Returns 1 if that failed, so the run's exit code says so."""
+    try:
+        limit.restore()
+    except Exception as exc:  # noqa: BLE001
+        print(f"restoring acceleration failed: {exc}; it stays capped until Klipper restarts", file=sys.stderr)
+        return 1
+    return 0
+
+
 def cmd_focus_sweep(args: argparse.Namespace) -> int:
     import csv
 
@@ -255,7 +275,7 @@ def cmd_focus_sweep(args: argparse.Namespace) -> int:
 
     from fluorcam_camera.focus import SweepPlan, fit_peak, run_sweep, sharpness
     from fluorcam_camera.grab import grab_frame
-    from fluorcam_camera.stage import DEFAULT_MOONRAKER, MoonrakerHttp, ZStage
+    from fluorcam_camera.stage import DEFAULT_MOONRAKER, AccelLimit, MoonrakerHttp, ZStage
 
     plan = SweepPlan(
         up_mm=args.up_mm, down_mm=args.down_mm, coarse_mm=args.coarse_mm, fine_mm=tuple(args.fine_mm)
@@ -270,6 +290,7 @@ def cmd_focus_sweep(args: argparse.Namespace) -> int:
         settle_s=args.settle_s,
         trust_z_homing=args.trust_z_homing,
     )
+    accel = AccelLimit(stage.t, args.accel)
     rows = []
     last = {}
 
@@ -292,6 +313,7 @@ def cmd_focus_sweep(args: argparse.Namespace) -> int:
     code = 0
     try:
         exp.update(resolve_exposure(args, log))
+        apply_accel(accel, log)
         stage.start()
         result = run_sweep(plan, stage.move, measure, log)
         for row, smp in zip(rows, result.samples):
@@ -323,6 +345,7 @@ def cmd_focus_sweep(args: argparse.Namespace) -> int:
             w = csv.DictWriter(fh, fieldnames=["stage", "dz_mm", "sharpness", "corrected", "mean"])
             w.writeheader()
             w.writerows(rows)
+        code = code or restore_accel(accel)
         try:
             stage.release()
         except Exception as exc:  # noqa: BLE001
@@ -337,7 +360,7 @@ def cmd_center_target(args: argparse.Namespace) -> int:
     from PIL import Image
 
     from fluorcam_camera.grab import grab_frame
-    from fluorcam_camera.stage import DEFAULT_MOONRAKER, MoonrakerHttp, XYStage
+    from fluorcam_camera.stage import DEFAULT_MOONRAKER, AccelLimit, MoonrakerHttp, XYStage
     from fluorcam_camera.target import CenteringPlan, frame_offset, run_centering
 
     if args.goto is not None and not args.home_xy:
@@ -351,6 +374,7 @@ def cmd_center_target(args: argparse.Namespace) -> int:
         J = np.array(json.loads(args.calibration.read_text())["J_px_per_mm"], dtype=float)
     stage = XYStage(MoonrakerHttp(args.moonraker or DEFAULT_MOONRAKER), envelope_mm=args.envelope_mm,
                     feed_mm_s=args.feed_mm_s, travel_feed_mm_s=args.travel_feed_mm_s, settle_s=args.settle_s)
+    accel = AccelLimit(stage.t, args.accel)
     exp = {}
     last = {}
 
@@ -370,6 +394,7 @@ def cmd_center_target(args: argparse.Namespace) -> int:
     result = None
     try:
         exp.update(resolve_exposure(args, log))
+        apply_accel(accel, log)                    # before homing: G28 X Y uses it too
         stage.start(home=args.home_xy, goto=tuple(args.goto) if args.goto else None)
         if stage.homing_travel_mm is not None:
             log(f"homed X/Y; homing travel ({stage.homing_travel_mm[0]:+.3f}, {stage.homing_travel_mm[1]:+.3f}) mm; "
@@ -403,6 +428,7 @@ def cmd_center_target(args: argparse.Namespace) -> int:
     finally:
         if result is not None:
             (out / "log.json").write_text(json.dumps(result.samples, indent=2) + "\n")
+        code = code or restore_accel(accel)
         try:
             stage.release()
             print("motors released (M84)", flush=True)
@@ -421,7 +447,7 @@ def cmd_mosaic(args: argparse.Namespace) -> int:
     from fluorcam_camera.focus import sharpness
     from fluorcam_camera.grab import grab_frame
     from fluorcam_camera.mosaic import camera_rotation_deg, field_mm, plan_tiles, run_capture
-    from fluorcam_camera.stage import DEFAULT_MOONRAKER, MoonrakerHttp, XYStage
+    from fluorcam_camera.stage import DEFAULT_MOONRAKER, AccelLimit, MoonrakerHttp, XYStage
 
     if args.home_xy != (args.goto is not None):
         print("--home-xy and --goto go together: the mosaic centre must be known after homing", file=sys.stderr)
@@ -449,9 +475,9 @@ def cmd_mosaic(args: argparse.Namespace) -> int:
     t = MoonrakerHttp(args.moonraker or DEFAULT_MOONRAKER)
     stage = XYStage(t, envelope_mm=reach + 1e-6, feed_mm_s=args.feed_mm_s,
                     travel_feed_mm_s=args.travel_feed_mm_s, settle_s=args.settle_s)
+    accel = AccelLimit(t, args.accel)
     exp = {}
     records = []
-    old_accel = None
 
     def log(msg: str) -> None:
         print(msg, flush=True)
@@ -467,10 +493,7 @@ def cmd_mosaic(args: argparse.Namespace) -> int:
     code = 0
     try:
         exp.update(resolve_exposure(args, log))
-        if args.accel > 0:
-            old_accel = float(t.query("toolhead=max_accel")["toolhead"]["max_accel"])
-            t.gcode(f"SET_VELOCITY_LIMIT ACCEL={args.accel:.0f}")
-            log(f"acceleration {old_accel:.0f} -> {args.accel:.0f} mm/s^2 for the run")
+        apply_accel(accel, log)                    # before homing: G28 X Y uses it too
         stage.start(home=args.home_xy, goto=tuple(args.goto) if args.goto else None)
         records = run_capture(tiles, stage.move, grab, backlash_mm=args.backlash_mm, log=log)
     except SdkMissingError as exc:
@@ -489,12 +512,7 @@ def cmd_mosaic(args: argparse.Namespace) -> int:
             "complete": len(records) == len(tiles), "tiles": records,
         }
         (out / "tiles.json").write_text(json.dumps(meta, indent=2) + "\n")
-        if old_accel is not None:
-            try:
-                t.gcode(f"SET_VELOCITY_LIMIT ACCEL={old_accel:.0f}")
-            except Exception as exc:  # noqa: BLE001
-                print(f"restoring acceleration failed: {exc}", file=sys.stderr)
-                code = code or 1
+        code = code or restore_accel(accel)
         try:
             stage.release()
             print("motors released (M84)", flush=True)
