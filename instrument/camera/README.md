@@ -179,6 +179,26 @@ The card is assumed to be lighter than the bed. Use `--card dark` if it is darke
 
 The 2 mm calibration from 21 December 2026 shows the X and Y image axes 2.3° from square and the X/Y scales 4% apart. Its +Y move also reversed X, so about 0.07 mm of backlash would explain both. The mosaic's long-baseline refit should settle it.
 
+## Card edges in absolute XY
+
+`seek-edges` checks whether the card fits inside the gantry's reach before a large mosaic. It homes X/Y, centres on the star, then steps outward along +X, −X, +Y and −Y until the card edge shows in a frame:
+
+```bash
+python -m fluorcam_camera seek-edges --goto 220.98 319.86 \
+  --calibration ~/fluorcam-data/live/mosaic-2026-12-21/stitch/stitch.json \
+  --exposure-us 15000000 --gain 500 --raw16 --out ~/fluorcam-data/live/seek-$(date +%F)
+```
+
+| Rule | Behavior |
+|------|----------|
+| Homing | Exactly `G28 X Y`, with acceleration already capped, then `--goto` and one centring on the star. |
+| Reach | Every target, including the −X/−Y backlash approach, stays `--margin-mm` (default 3) inside the XY range (0–355, 0–364). An edge the camera can't reach may still be seen, up to half a field beyond. One that can't be seen is reported as `beyond_reach`, never driven toward. |
+| Corners | Visited only when in reach. Others are listed as `in_reach: false`. |
+| Steps | 0.4 of the field along each axis, so the edge always lands inside some frame. |
+| End | Back to the star, acceleration restored, `M84`. |
+
+Use the `stitch.json` of a mosaic for `--calibration` (its `J_mosaic`): the 2 mm centring calibration is distorted by backlash. `summary.json` gives the star's absolute XY, each edge's X or Y, the card's width and height where both edges were found, and the corners.
+
 Unit tests (no camera):
 
 ```bash

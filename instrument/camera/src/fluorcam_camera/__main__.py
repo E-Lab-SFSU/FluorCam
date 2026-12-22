@@ -1,4 +1,4 @@
-"""CLI: python -m fluorcam_camera grab-mean | auto-expose | focus-sweep | center-target | mosaic | stitch | read-qr"""
+"""CLI: python -m fluorcam_camera grab-mean | auto-expose | focus-sweep | center-target | mosaic | stitch | read-qr | seek-edges"""
 
 from __future__ import annotations
 
@@ -160,6 +160,36 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--black", type=float, default=0.0, help="Black level to subtract before gain matching")
     s.add_argument("--min-response", type=float, default=0.08, help="Phase-correlation acceptance (default 0.08)")
     s.add_argument("--no-measure", action="store_true", help="Stitch only")
+
+    e = sub.add_parser(
+        "seek-edges",
+        help="Home X/Y, centre on the star, then find the card's edges and corners in absolute XY (never Z)",
+        description=(
+            "Homes with exactly 'G28 X Y' (acceleration capped), goes to --goto, centres on the star, "
+            "then steps outward along +X, -X, +Y and -Y until the card edge appears or the gantry limit "
+            "(minus --margin-mm) is reached. Visits the corners that are in reach. Returns to the star, "
+            "restores acceleration and sends M84. Requires the nozzle heater target to be 0."
+        ),
+    )
+    e.add_argument("--goto", type=float, nargs=2, metavar=("X", "Y"), required=True,
+                   help="Absolute XY of the star after homing (e.g. 220.98 319.86)")
+    e.add_argument("--calibration", type=Path, required=True,
+                   help="JSON with J_px_per_mm or J_mosaic (prefer a mosaic's stitch.json)")
+    e.add_argument("--margin-mm", type=float, default=3.0, help="Stay this far inside the XY range (default 3)")
+    e.add_argument("--step-frac", type=float, default=0.4, help="Step as a fraction of the field (default 0.4)")
+    e.add_argument("--backlash-mm", type=float, default=0.5, help="Approach offset in -X/-Y (default 0.5)")
+    e.add_argument("--feed-mm-s", type=float, default=10.0, help="XY speed (default 10)")
+    e.add_argument("--travel-feed-mm-s", type=float, default=30.0, help="XY speed after homing (default 30)")
+    e.add_argument("--accel", type=float, default=500.0,
+                   help="Acceleration cap in mm/s^2, homing included; restored at the end (default 500)")
+    e.add_argument("--settle-s", type=float, default=5.0, help="Dwell after each move (default 5)")
+    e.add_argument("--exposure-us", type=int, default=None, help="Fixed exposure; omit to auto-expose first")
+    e.add_argument("--gain", type=int, default=None, help="Fixed gain (default 210 with --exposure-us)")
+    e.add_argument("--index", type=int, default=0, help="Camera index (default 0)")
+    e.add_argument("--lib", type=str, default=None, help="Path to libPlayerOneCamera.so (or PLAYERONE_SDK_LIB)")
+    e.add_argument("--moonraker", type=str, default=None, help="Moonraker URL (default gantry on the link)")
+    e.add_argument("--out", type=Path, required=True, help="Output directory (frames, summary.json)")
+    add_exposure_args(e, "Exposure is chosen once, before any move, and held for every frame.")
 
     q = sub.add_parser("read-qr", help="Decode QR codes from image files or a live frame (needs OpenCV)")
     q.add_argument("--image", type=Path, nargs="+", default=None,
@@ -595,6 +625,129 @@ def cmd_stitch(args: argparse.Namespace) -> int:
     return code
 
 
+def cmd_seek_edges(args: argparse.Namespace) -> int:
+    import numpy as np
+    from PIL import Image
+
+    from fluorcam_camera.extent import (DIRECTIONS, bright_threshold, corners_from_edges, field_along_mm,
+                                        in_reach, seek_edge)
+    from fluorcam_camera.grab import grab_frame
+    from fluorcam_camera.stage import DEFAULT_MOONRAKER, AccelLimit, MoonrakerHttp, XYStage
+    from fluorcam_camera.target import CenteringPlan, frame_offset, run_centering
+
+    cal = json.loads(args.calibration.read_text())
+    J = np.array(cal.get("J_mosaic") or cal["J_px_per_mm"], dtype=float)
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    t = MoonrakerHttp(args.moonraker or DEFAULT_MOONRAKER)
+    # Envelope is wide: absolute range checks (homed) are what bound the moves here.
+    stage = XYStage(t, envelope_mm=200.0, feed_mm_s=args.feed_mm_s,
+                    travel_feed_mm_s=args.travel_feed_mm_s, settle_s=args.settle_s)
+    accel = AccelLimit(t, args.accel)
+    exp = {}
+    last = {}
+    star_off = np.zeros(2)
+    summary: dict = {}
+
+    def log(msg: str) -> None:
+        print(msg, flush=True)
+
+    def grab(tag: str):
+        r = grab_frame(index=args.index, exposure_us=exp["exposure_us"], gain=exp["gain"],
+                       offset=exp["offset"], raw16=args.raw16, lib_path=args.lib)
+        last["frame"] = r.frame
+        Image.fromarray(r.frame).save(out / f"{tag}.png")
+        return r.frame
+
+    def move_from_star(dx: float, dy: float) -> None:
+        stage.move(float(star_off[0] + dx), float(star_off[1] + dy))
+
+    code = 0
+    try:
+        exp.update(resolve_exposure(args, log))
+        apply_accel(accel, log)                    # before homing: G28 X Y uses it too
+        stage.start(home=True, goto=tuple(args.goto))
+        log(f"homed X/Y; homing travel ({stage.homing_travel_mm[0]:+.3f}, {stage.homing_travel_mm[1]:+.3f}) mm; "
+            f"at X={stage.center[0]:.3f} Y={stage.center[1]:.3f}")
+        cres = run_centering(CenteringPlan(), stage.move, lambda tag: frame_offset(grab(f"centre_{tag}")),
+                             J=J, log=log)
+        star_off[:] = cres.position_mm
+        star_abs = np.array(stage.center) + star_off
+        log(f"star centre at X={star_abs[0]:.3f} Y={star_abs[1]:.3f} (goto was {args.goto[0]:.3f}, {args.goto[1]:.3f})")
+        thr = bright_threshold(last["frame"])
+        b, m = args.backlash_mm, args.margin_mm
+        limits = {
+            "+X": (stage.x_range[1] - m) - star_abs[0],
+            "-X": star_abs[0] - (stage.x_range[0] + m) - b,
+            "+Y": (stage.y_range[1] - m) - star_abs[1],
+            "-Y": star_abs[1] - (stage.y_range[0] + m) - b,
+        }
+        frame_hw = last["frame"].shape
+        edges = {}
+        for name, u in DIRECTIONS.items():
+            step = args.step_frac * field_along_mm(J, frame_hw, u)
+            edges[name] = seek_edge(name, move_from_star, grab, J, thr, step, limits[name],
+                                    backlash_mm=b, log=log)
+        corners = corners_from_edges(edges)
+        visited = {}
+        if corners:
+            for name, (cx, cy) in corners.items():
+                ok = bool(in_reach((cx - b, cy - b), limits) and in_reach((cx, cy), limits))
+                if ok:
+                    move_from_star(cx - b, cy - b)
+                    move_from_star(cx, cy)
+                    grab(f"corner_{name}")
+                visited[name] = {"xy": [round(float(star_abs[0] + cx), 3), round(float(star_abs[1] + cy), 3)],
+                                 "in_reach": ok}
+                log(f"corner {name}: X={star_abs[0] + cx:.2f} Y={star_abs[1] + cy:.2f} "
+                    + ("visited" if ok else "OUT OF REACH"))
+        move_from_star(-b, -b)
+        move_from_star(0.0, 0.0)
+
+        def edge_abs(r):
+            if r.status != "edge":
+                return None
+            u = np.array(DIRECTIONS[r.direction])
+            return round(float((star_abs + u * r.distance_mm) @ np.abs(u)), 3)
+
+        ex = {k: edge_abs(r) for k, r in edges.items()}
+        summary = {
+            "star_center_xy": star_abs.round(3).tolist(),
+            "goto_xy": list(args.goto),
+            "homing_travel_mm": [round(v, 3) for v in stage.homing_travel_mm],
+            "edges_xy": ex,
+            "edge_status": {k: r.status for k, r in edges.items()},
+            "reach_mm_from_star": {k: round(v, 2) for k, v in limits.items()},
+            "card_width_mm": round(ex["+X"] - ex["-X"], 3) if ex["+X"] is not None and ex["-X"] is not None else None,
+            "card_height_mm": round(ex["+Y"] - ex["-Y"], 3) if ex["+Y"] is not None and ex["-Y"] is not None else None,
+            "corners": visited or None,
+            "J_px_per_mm": J.round(4).tolist(),
+            "samples": {k: r.samples for k, r in edges.items()},
+            **exp, "format": "RAW16" if args.raw16 else "RAW8",
+        }
+        print(json.dumps({k: v for k, v in summary.items() if k != "samples"}, indent=2))
+        for k, r in edges.items():
+            if r.status != "edge":
+                print(f"WARNING: card edge {k} is beyond the gantry's reach (camera got {r.last_offset_mm:.1f} mm out)",
+                      file=sys.stderr)
+    except SdkMissingError as exc:
+        print(str(exc), file=sys.stderr)
+        code = 2
+    except Exception as exc:  # noqa: BLE001 - always fall through to release
+        print(f"seek-edges aborted: {exc}", file=sys.stderr)
+        code = 1
+    finally:
+        (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+        code = code or restore_accel(accel)
+        try:
+            stage.release()
+            print("motors released (M84)", flush=True)
+        except Exception as exc:  # noqa: BLE001
+            print(f"M84 failed: {exc}", file=sys.stderr)
+            code = code or 1
+    return code
+
+
 def cmd_read_qr(args: argparse.Namespace) -> int:
     import numpy as np
     from PIL import Image, ImageOps
@@ -696,6 +849,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return cmd_stitch(args)
     if args.cmd == "read-qr":
         return cmd_read_qr(args)
+    if args.cmd == "seek-edges":
+        return cmd_seek_edges(args)
     return 1
 
 
