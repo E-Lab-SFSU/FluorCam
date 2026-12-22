@@ -4,7 +4,7 @@ Three runs on the calibration card, from about 18:16 to 19:08 PST (02:16–03:08
 
 ## Result
 
-The card is **63.29 × 63.27 mm** from four straight-edge fits in the 80 × 80 mm mosaic. The homed edge seek gives 63.26 × 63.22 mm by a different method (gantry position plus one frame per edge). The two agree within 0.05 mm. The nominal size is not yet known: the QR code on the back of the card is still unread. If the card is 2.5 in (63.5 mm), both methods read about 0.22 mm small.
+The card is **63.29 × 63.27 mm** from four straight-edge fits in the 80 × 80 mm mosaic. The homed edge seek gives 63.26 × 63.22 mm by a different method (gantry position plus one frame per edge). The two agree within 0.05 mm. The nominal size is not known. The QR code on the back of the card holds only a link (`https://www.commonlands.com/get-started`), and neither the card nor that page gives its dimensions. The measured size is used for now. If the card is 2.5 in (63.5 mm), both methods read about 0.22 mm small.
 
 | Item | Value |
 |------|-------|
@@ -51,6 +51,6 @@ Full-resolution tiles and frames stay on the gateway (see `bulk` in [manifest.js
 
 ## Open items
 
-- Read the QR code on the back of the card for its nominal size, then validate with `stitch --expect-mm`
+- A nominal card size (calipers, or a Commonlands datasheet), then validate with `stitch --expect-mm`
 - The two Y steps in the 80 × 60 mosaic differ by about 0.2 mm (unexplained)
 - Repeat in steady light once the instrument has its own illumination
