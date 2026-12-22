@@ -1,0 +1,121 @@
+{
+  "J_px_per_mm": [
+    [
+      -83.684,
+      -0.823
+    ],
+    [
+      2.555,
+      80.484
+    ]
+  ],
+  "calibration": "/home/robocam/fluorcam-data/live/xy-center-2026-12-21/summary.json",
+  "frame_hw": [
+    2180,
+    3856
+  ],
+  "width_mm": 80.0,
+  "height_mm": 60.0,
+  "overlap": 0.3,
+  "backlash_mm": 0.5,
+  "settle_s": 5.0,
+  "accel": 500.0,
+  "center_xy": null,
+  "exposure_us": 15000000,
+  "gain": 500,
+  "offset": 120,
+  "format": "RAW16",
+  "complete": true,
+  "tiles": [
+    {
+      "row": 0,
+      "col": 0,
+      "dx_mm": -16.9717,
+      "dy_mm": -16.4576,
+      "file": "tile_r00_c00.png",
+      "t": 1797905872.57,
+      "mean": 15576.99,
+      "sharpness": 0.02717
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "dx_mm": 0.0,
+      "dy_mm": -16.4576,
+      "file": "tile_r00_c01.png",
+      "t": 1797905906.01,
+      "mean": 15626.32,
+      "sharpness": 0.03348
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "dx_mm": 16.9717,
+      "dy_mm": -16.4576,
+      "file": "tile_r00_c02.png",
+      "t": 1797905939.97,
+      "mean": 15808.6,
+      "sharpness": 0.02733
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "dx_mm": -16.9717,
+      "dy_mm": 0.0,
+      "file": "tile_r01_c00.png",
+      "t": 1797905975.58,
+      "mean": 15659.45,
+      "sharpness": 0.03304
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "dx_mm": 0.0,
+      "dy_mm": 0.0,
+      "file": "tile_r01_c01.png",
+      "t": 1797906009.08,
+      "mean": 15123.69,
+      "sharpness": 0.05987
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "dx_mm": 16.9717,
+      "dy_mm": 0.0,
+      "file": "tile_r01_c02.png",
+      "t": 1797906042.77,
+      "mean": 15903.53,
+      "sharpness": 0.03276
+    },
+    {
+      "row": 2,
+      "col": 0,
+      "dx_mm": -16.9717,
+      "dy_mm": 16.4576,
+      "file": "tile_r02_c00.png",
+      "t": 1797906078.34,
+      "mean": 15773.98,
+      "sharpness": 0.02712
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "dx_mm": 0.0,
+      "dy_mm": 16.4576,
+      "file": "tile_r02_c01.png",
+      "t": 1797906111.85,
+      "mean": 15900.72,
+      "sharpness": 0.03359
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "dx_mm": 16.9717,
+      "dy_mm": 16.4576,
+      "file": "tile_r02_c02.png",
+      "t": 1797906145.3,
+      "mean": 15981.85,
+      "sharpness": 0.02716
+    }
+  ]
+}

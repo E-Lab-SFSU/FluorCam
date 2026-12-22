@@ -1,0 +1,184 @@
+{
+  "J_px_per_mm": [
+    [
+      -87.0361,
+      2.2696
+    ],
+    [
+      2.6123,
+      87.244
+    ]
+  ],
+  "calibration": "/home/robocam/fluorcam-data/live/mosaic-2026-12-21/stitch/stitch.json",
+  "frame_hw": [
+    2180,
+    3856
+  ],
+  "width_mm": 80.0,
+  "height_mm": 80.0,
+  "overlap": 0.3,
+  "backlash_mm": 0.5,
+  "settle_s": 5.0,
+  "accel": 500.0,
+  "center_xy": [
+    220.6,
+    320.67
+  ],
+  "exposure_us": 15000000,
+  "gain": 500,
+  "offset": 120,
+  "format": "RAW16",
+  "complete": true,
+  "tiles": [
+    {
+      "row": 0,
+      "col": 0,
+      "dx_mm": -17.8582,
+      "dy_mm": -27.5105,
+      "file": "tile_r00_c00.png",
+      "t": 1797908376.67,
+      "mean": 13906.47,
+      "sharpness": 0.02829
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "dx_mm": 0.0,
+      "dy_mm": -27.5105,
+      "file": "tile_r00_c01.png",
+      "t": 1797908410.39,
+      "mean": 14151.97,
+      "sharpness": 0.02987
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "dx_mm": 17.8582,
+      "dy_mm": -27.5105,
+      "file": "tile_r00_c02.png",
+      "t": 1797908444.02,
+      "mean": 14545.47,
+      "sharpness": 0.02955
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "dx_mm": -17.8582,
+      "dy_mm": -13.7553,
+      "file": "tile_r01_c00.png",
+      "t": 1797908479.74,
+      "mean": 15731.79,
+      "sharpness": 0.02829
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "dx_mm": 0.0,
+      "dy_mm": -13.7553,
+      "file": "tile_r01_c01.png",
+      "t": 1797908513.25,
+      "mean": 15527.47,
+      "sharpness": 0.0399
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "dx_mm": 17.8582,
+      "dy_mm": -13.7553,
+      "file": "tile_r01_c02.png",
+      "t": 1797908546.94,
+      "mean": 15881.91,
+      "sharpness": 0.02861
+    },
+    {
+      "row": 2,
+      "col": 0,
+      "dx_mm": -17.8582,
+      "dy_mm": 0.0,
+      "file": "tile_r02_c00.png",
+      "t": 1797908582.55,
+      "mean": 15633.6,
+      "sharpness": 0.03132
+    },
+    {
+      "row": 2,
+      "col": 1,
+      "dx_mm": 0.0,
+      "dy_mm": 0.0,
+      "file": "tile_r02_c01.png",
+      "t": 1797908616.05,
+      "mean": 15131.62,
+      "sharpness": 0.06005
+    },
+    {
+      "row": 2,
+      "col": 2,
+      "dx_mm": 17.8582,
+      "dy_mm": 0.0,
+      "file": "tile_r02_c02.png",
+      "t": 1797908649.74,
+      "mean": 15902.18,
+      "sharpness": 0.03212
+    },
+    {
+      "row": 3,
+      "col": 0,
+      "dx_mm": -17.8582,
+      "dy_mm": 13.7553,
+      "file": "tile_r03_c00.png",
+      "t": 1797908685.38,
+      "mean": 15950.28,
+      "sharpness": 0.02775
+    },
+    {
+      "row": 3,
+      "col": 1,
+      "dx_mm": 0.0,
+      "dy_mm": 13.7553,
+      "file": "tile_r03_c01.png",
+      "t": 1797908718.86,
+      "mean": 15818.73,
+      "sharpness": 0.03628
+    },
+    {
+      "row": 3,
+      "col": 2,
+      "dx_mm": 17.8582,
+      "dy_mm": 13.7553,
+      "file": "tile_r03_c02.png",
+      "t": 1797908752.55,
+      "mean": 16114.11,
+      "sharpness": 0.02793
+    },
+    {
+      "row": 4,
+      "col": 0,
+      "dx_mm": -17.8582,
+      "dy_mm": 27.5105,
+      "file": "tile_r04_c00.png",
+      "t": 1797908788.33,
+      "mean": 14489.41,
+      "sharpness": 0.02133
+    },
+    {
+      "row": 4,
+      "col": 1,
+      "dx_mm": 0.0,
+      "dy_mm": 27.5105,
+      "file": "tile_r04_c01.png",
+      "t": 1797908822.11,
+      "mean": 14284.41,
+      "sharpness": 0.02379
+    },
+    {
+      "row": 4,
+      "col": 2,
+      "dx_mm": 17.8582,
+      "dy_mm": 27.5105,
+      "file": "tile_r04_c02.png",
+      "t": 1797908855.79,
+      "mean": 14361.27,
+      "sharpness": 0.02044
+    }
+  ]
+}

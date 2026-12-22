@@ -1,0 +1,472 @@
+{
+  "schema": "fluorcam.data.run.v1",
+  "campaign": "imaging",
+  "run_id": "2026-12-22-0258",
+  "created_utc": "2026-12-22T02:58:00+00:00",
+  "kind": "card_mosaic_and_edge_seek",
+  "git_policy": "small_text_and_metadata",
+  "camera": {
+    "model": "Uranus-M PRO",
+    "sensor": "IMX585",
+    "format": "RAW16",
+    "width": 3856,
+    "height": 2180,
+    "exposure_us": 15000000,
+    "gain": 500,
+    "offset": 120,
+    "exposure_source": "fixed (auto-expose tops out after sunset)"
+  },
+  "target": "Commonlands 36 FocusCard (printed Siemens star), face up on the build plate; ambient light after sunset",
+  "motion": {
+    "axes": "X/Y only; Z never commanded",
+    "homing": "G28 X Y (seek and mosaic-80x80 only)",
+    "accel_mm_s2": 500,
+    "settle_s": 5,
+    "backlash_approach_mm": 0.5,
+    "release": "M84 after each part"
+  },
+  "software": {
+    "package": "instrument/camera",
+    "parts": {
+      "mosaic-80x60": {
+        "command": "mosaic --width-mm 80 --height-mm 60",
+        "commit": "50a5a68",
+        "stitch_commit": "ca83dfd"
+      },
+      "seek": {
+        "command": "seek-edges --goto 220.98 319.86",
+        "commit": "c898584"
+      },
+      "mosaic-80x80": {
+        "command": "mosaic --width-mm 80 --height-mm 80 --home-xy --goto 220.60 320.67",
+        "commit": "1c94b85",
+        "stitch_commit": "5ba8273"
+      }
+    }
+  },
+  "result": {
+    "target": "Commonlands 36 FocusCard (printed Siemens star), face up on the build plate",
+    "card_mm": {
+      "mosaic_edge_fit": {
+        "sides": [
+          63.289,
+          63.3,
+          63.26,
+          63.274
+        ],
+        "long": 63.287,
+        "short": 63.275,
+        "corner_angles_deg": [
+          89.826,
+          90.148,
+          89.828,
+          90.198
+        ],
+        "diagonals": [
+          89.628,
+          89.357
+        ]
+      },
+      "homed_edge_seek": {
+        "width_x": 63.255,
+        "height_y": 63.215
+      },
+      "nominal": null
+    },
+    "card_edges_xy_mm": {
+      "-X": 188.974,
+      "+X": 252.229,
+      "-Y": 289.062,
+      "+Y": 352.277
+    },
+    "card_centre_xy_mm": [
+      220.6,
+      320.67
+    ],
+    "star_centre_xy_mm": [
+      220.98,
+      319.86
+    ],
+    "scale_px_per_mm": {
+      "x": 87.068,
+      "y": 87.298,
+      "um_per_px": 11.47
+    },
+    "camera_rotation_deg": 1.7,
+    "axis_skew_deg": -0.195,
+    "xy_scale_ratio": 0.9974,
+    "reach_mm_from_star": {
+      "+X": 131.02,
+      "-X": 217.48,
+      "+Y": 41.14,
+      "-Y": 316.36
+    }
+  },
+  "files": [
+    {
+      "bytes": 4513,
+      "path": "NOTES.md",
+      "role": "notes"
+    },
+    {
+      "bytes": 3903,
+      "path": "mosaic-80x60/pairs.json",
+      "role": "stitch_pairs"
+    },
+    {
+      "bytes": 426597,
+      "path": "mosaic-80x60/preview.png",
+      "role": "preview"
+    },
+    {
+      "bytes": 740,
+      "path": "mosaic-80x60/run.log",
+      "role": "console"
+    },
+    {
+      "bytes": 864,
+      "path": "mosaic-80x60/stitch.json",
+      "role": "stitch_summary"
+    },
+    {
+      "bytes": 2305,
+      "path": "mosaic-80x60/tiles.json",
+      "role": "capture_log"
+    },
+    {
+      "bytes": 7423,
+      "path": "mosaic-80x80/pairs.json",
+      "role": "stitch_pairs"
+    },
+    {
+      "bytes": 1086,
+      "path": "mosaic-80x80/run.log",
+      "role": "console"
+    },
+    {
+      "bytes": 1812,
+      "path": "mosaic-80x80/stitch.json",
+      "role": "stitch_summary"
+    },
+    {
+      "bytes": 3554,
+      "path": "mosaic-80x80/tiles.json",
+      "role": "capture_log"
+    },
+    {
+      "bytes": 653639,
+      "path": "preview.png",
+      "role": "preview"
+    },
+    {
+      "bytes": 340926,
+      "path": "seek/preview.png",
+      "role": "preview"
+    },
+    {
+      "bytes": 1837,
+      "path": "seek/run.log",
+      "role": "console"
+    },
+    {
+      "bytes": 1847,
+      "path": "seek/summary.json",
+      "role": "summary"
+    },
+    {
+      "bytes": 811,
+      "path": "summary.json",
+      "role": "summary"
+    }
+  ],
+  "bulk": [
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21/tile_r00_c00.png",
+      "part": "mosaic-80x60",
+      "bytes": 11959396,
+      "sha256": "4c6bcd358dfa0aecf8b21629bbedf539bd63157efbdb024b69fb461d3dca8418",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21/tile_r00_c01.png",
+      "part": "mosaic-80x60",
+      "bytes": 12041168,
+      "sha256": "c818bd0a4f74987aa0ed7374268d5877b67c15364a9f585a3265a04138fdf57e",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21/tile_r00_c02.png",
+      "part": "mosaic-80x60",
+      "bytes": 11967931,
+      "sha256": "42dee5ac49246c4d9e2f8db20068bc098267acf1571a55bc9823642e8d16a947",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21/tile_r01_c00.png",
+      "part": "mosaic-80x60",
+      "bytes": 11962385,
+      "sha256": "05825c05950264719e6e34d4bf6bfe86b6e362b01a2517249ffd8bbe23bfac64",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21/tile_r01_c01.png",
+      "part": "mosaic-80x60",
+      "bytes": 12047419,
+      "sha256": "3e9a994da237b84c702fdfbc793a9b0631405fe6e897d4f6d0988b32f3d251c2",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21/tile_r01_c02.png",
+      "part": "mosaic-80x60",
+      "bytes": 11968555,
+      "sha256": "e0c9346ae4ab42a46d564ee7fbb1058693c3c0a1bd4df9143aeaa539cbe256a5",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21/tile_r02_c00.png",
+      "part": "mosaic-80x60",
+      "bytes": 11982458,
+      "sha256": "a2b435046cc8b7a2fef0bb2811b5163047800d2b7ceaa278857fe00e83e397a6",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21/tile_r02_c01.png",
+      "part": "mosaic-80x60",
+      "bytes": 12064316,
+      "sha256": "4c9e7a70b12bc3198e2e7aa3ab758bd63fb0073fb25252b7849bd52f7c0ebf03",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21/tile_r02_c02.png",
+      "part": "mosaic-80x60",
+      "bytes": 11991516,
+      "sha256": "0d1f9de9617fb818fe76014925781b721ecd38905946cca36ff4936e9bc349da",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/+X_017.7.png",
+      "part": "seek",
+      "bytes": 11948894,
+      "sha256": "f2142d1ac7b579cd1b4db7a10ff4334fa3a92295c3b1bb1610882d3dc649da24",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/+Y_010.0.png",
+      "part": "seek",
+      "bytes": 12046963,
+      "sha256": "dec7e2de25e45738f8b5ac5f39e58353c98fd51e60ff9a92dc26ea68a22c5083",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/+Y_020.0.png",
+      "part": "seek",
+      "bytes": 12062031,
+      "sha256": "8667783e220ae1eeba51358d7f79e87d0cb6bb27390afbe4c298c32c4a0ae3e8",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/+Y_030.0.png",
+      "part": "seek",
+      "bytes": 11766556,
+      "sha256": "2366d9d48ff769c389bc84fb9df78e4d7d38c6bdc72d2ede283478ec4b89e055",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/-X_017.7.png",
+      "part": "seek",
+      "bytes": 11946908,
+      "sha256": "6737e48585ad5cf2bbc559280af0579bfc37e8752c3de9790a4cb97fa573dc55",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/-Y_010.0.png",
+      "part": "seek",
+      "bytes": 12041990,
+      "sha256": "5c2e0663637d4c3194cbe812e356c87a0e809ed4ce6f6496e540d8d38b7abf7d",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/-Y_020.0.png",
+      "part": "seek",
+      "bytes": 12003600,
+      "sha256": "f8e8fd73e76d2a4bfaed2a756f086b80a425ed9e80394024846cf8e96068269e",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/centre_start.png",
+      "part": "seek",
+      "bytes": 12030926,
+      "sha256": "b1f534407f548c1fc36f7faa39b5932cc90136cd25cc0eea1369a4c8ea163bf7",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/corner_+X+Y.png",
+      "part": "seek",
+      "bytes": 11559021,
+      "sha256": "36b8c839c662699db55525e27c18316babacc6ddfa2be86e2b9d746303b3f9de",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/corner_+X-Y.png",
+      "part": "seek",
+      "bytes": 11579353,
+      "sha256": "47ccbe039ecec7249fa2b61438afb3fe88716ac9dac1a6f5d8689bf6beb9552f",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/corner_-X+Y.png",
+      "part": "seek",
+      "bytes": 11552435,
+      "sha256": "47b910e1efa1b757713cb752663cc9b538894afb447cf084696ee888c823c733",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/seek-2026-12-21/corner_-X-Y.png",
+      "part": "seek",
+      "bytes": 11544524,
+      "sha256": "a215949d05fcc557f0405114f9f9e106da1891de9ac17920e65a50205ed4f8dc",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r00_c00.png",
+      "part": "mosaic-80x80",
+      "bytes": 11719551,
+      "sha256": "4bca7fb4e893c1a44194f4f9552390442e0f930acbaccb181bd5044fac16e5c0",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r00_c01.png",
+      "part": "mosaic-80x80",
+      "bytes": 11807131,
+      "sha256": "0d8501fa6702e57b8123a23f5cfc8dec3bd8c6778eb3accb86fd29997e8d2293",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r00_c02.png",
+      "part": "mosaic-80x80",
+      "bytes": 11760965,
+      "sha256": "0e3b9106774b1b7aa77be39b0d3b8a7a2d6e14a04c68b521194f16677cae633f",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r01_c00.png",
+      "part": "mosaic-80x80",
+      "bytes": 11938416,
+      "sha256": "e21a998128521e889d99a2e178cb602255480a36a4c7cf5fd3e79d23710e4136",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r01_c01.png",
+      "part": "mosaic-80x80",
+      "bytes": 12041752,
+      "sha256": "bcb443c1f0839bee1e20072d8a81caa0fa3fd8bb1ab72cd07533d2eb47ea9af3",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r01_c02.png",
+      "part": "mosaic-80x80",
+      "bytes": 11959044,
+      "sha256": "79cb2b7506d2c0b58761d018d39cb6ca9c69278f756d3d1756fd9baa1d16e756",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r02_c00.png",
+      "part": "mosaic-80x80",
+      "bytes": 11943863,
+      "sha256": "933e6963d904e6d77235a782d7cb390d8dab4ec497bae08cb91f1e190ecc8509",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r02_c01.png",
+      "part": "mosaic-80x80",
+      "bytes": 12043525,
+      "sha256": "09b444ec010cb7ca36957f937e5ef946b8f7ec5f392039f66f3481267c9f387e",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r02_c02.png",
+      "part": "mosaic-80x80",
+      "bytes": 11959643,
+      "sha256": "78ac37f7db1a45ccb6b5a7685ec062f0a962ea118dd903c34dded81eb027e5d4",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r03_c00.png",
+      "part": "mosaic-80x80",
+      "bytes": 11954685,
+      "sha256": "20dc003df079207c7825923ef2348bf1e273950a107054235fb3758339eace69",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r03_c01.png",
+      "part": "mosaic-80x80",
+      "bytes": 12065142,
+      "sha256": "32051d143b096610627c53b2041c1da4fc8cc05b1ffdd09bde056b5d6c8a89c3",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r03_c02.png",
+      "part": "mosaic-80x80",
+      "bytes": 11980347,
+      "sha256": "4b6bd4184241ef276046c4aeb6cc88d645eff0a62af32aa5bcf6951e48e9a515",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r04_c00.png",
+      "part": "mosaic-80x80",
+      "bytes": 11752580,
+      "sha256": "7c47800c659e56061907e8a667dc3b58bc70af89e0b1115c326b50c6e07408a1",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r04_c01.png",
+      "part": "mosaic-80x80",
+      "bytes": 11819724,
+      "sha256": "0984c256d3200fc6a90448a691e292061169b1269d32dd7e107e736cc7385a67",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/mosaic-2026-12-21-80x80/tile_r04_c02.png",
+      "part": "mosaic-80x80",
+      "bytes": 11758472,
+      "sha256": "5db19ff054ee91cb6e7fa9eef6111f90f5795b1d21dbac65b73a79431ac17d3e",
+      "format": "PNG, 16-bit mono, 3856x2180"
+    }
+  ]
+}

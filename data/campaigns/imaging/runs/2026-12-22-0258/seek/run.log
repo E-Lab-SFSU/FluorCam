@@ -1,0 +1,95 @@
+exposure 15.0000 s, gain 500, offset 120
+acceleration 40000 -> 500 mm/s^2 for the run
+homed X/Y; homing travel (+133.975, +40.200) mm; at X=220.980 Y=319.860
+start    at ( +0.000,  +0.000) mm  star offset (   +0.5,    +5.5) px
+star centre at X=220.980 Y=319.860 (goto was 220.980, 319.860)
++X: camera  17.71 mm out, edge at +1178.6 px
+-X: camera  17.71 mm out, edge at +1244.6 px
++Y: camera   9.99 mm out, card
++Y: camera  19.98 mm out, card
++Y: camera  29.97 mm out, edge at +213.1 px
+-Y: camera   9.99 mm out, card
+-Y: camera  19.98 mm out, edge at +943.8 px
+corner +X+Y: X=252.23 Y=352.28 visited
+corner -X+Y: X=188.97 Y=352.28 visited
+corner -X-Y: X=188.97 Y=289.06 visited
+corner +X-Y: X=252.23 Y=289.06 visited
+{
+  "star_center_xy": [
+    220.98,
+    319.86
+  ],
+  "goto_xy": [
+    220.98,
+    319.86
+  ],
+  "homing_travel_mm": [
+    133.975,
+    40.2
+  ],
+  "edges_xy": {
+    "+X": 252.229,
+    "-X": 188.974,
+    "+Y": 352.277,
+    "-Y": 289.062
+  },
+  "edge_status": {
+    "+X": "edge",
+    "-X": "edge",
+    "+Y": "edge",
+    "-Y": "edge"
+  },
+  "reach_mm_from_star": {
+    "+X": 131.02,
+    "-X": 217.48,
+    "+Y": 41.14,
+    "-Y": 316.36
+  },
+  "card_width_mm": 63.255,
+  "card_height_mm": 63.215,
+  "corners": {
+    "+X+Y": {
+      "xy": [
+        252.229,
+        352.277
+      ],
+      "in_reach": true
+    },
+    "-X+Y": {
+      "xy": [
+        188.974,
+        352.277
+      ],
+      "in_reach": true
+    },
+    "-X-Y": {
+      "xy": [
+        188.974,
+        289.062
+      ],
+      "in_reach": true
+    },
+    "+X-Y": {
+      "xy": [
+        252.229,
+        289.062
+      ],
+      "in_reach": true
+    }
+  },
+  "J_px_per_mm": [
+    [
+      -87.0361,
+      2.2696
+    ],
+    [
+      2.6123,
+      87.244
+    ]
+  ],
+  "exposure_us": 15000000,
+  "gain": 500,
+  "offset": 120,
+  "format": "RAW16"
+}
+motors released (M84)

@@ -27,6 +27,7 @@ Runs so far:
 | Run | Kind | Result |
 |-----|------|--------|
 | [2026-12-22-0049](runs/2026-12-22-0049/) | Z focus sweep on the Siemens star, ambient light | Best focus about 122 mm above the session start ([notes](runs/2026-12-22-0049/NOTES.md)) |
+| [2026-12-22-0258](runs/2026-12-22-0258/) | Calibration card: two X/Y mosaics and a homed edge seek | Card 63.29 × 63.27 mm; edges in absolute XY; 87.1 / 87.3 px/mm ([notes](runs/2026-12-22-0258/NOTES.md)) |
 
 Bulk media stays on instrument/lab storage; record its location in `manifest.json` (`git_policy: "metadata_only"` when applicable). Do not use Teams or OneDrive for dataflow.
 

@@ -1,0 +1,14 @@
+plan: 3 x 3 = 9 tiles, field 46.1 x 27.1 mm, reach +/-17.47 mm, camera rotation +1.75 deg
+exposure 15.0000 s, gain 500, offset 120
+acceleration 40000 -> 500 mm/s^2 for the run
+tile  1/9 r0 c0 at (-16.972, -16.458) mm  mean 15577.0
+tile  2/9 r0 c1 at ( +0.000, -16.458) mm  mean 15626.3
+tile  3/9 r0 c2 at (+16.972, -16.458) mm  mean 15808.6
+tile  4/9 r1 c0 at (-16.972,  +0.000) mm  mean 15659.5
+tile  5/9 r1 c1 at ( +0.000,  +0.000) mm  mean 15123.7
+tile  6/9 r1 c2 at (+16.972,  +0.000) mm  mean 15903.5
+tile  7/9 r2 c0 at (-16.972, +16.458) mm  mean 15774.0
+tile  8/9 r2 c1 at ( +0.000, +16.458) mm  mean 15900.7
+tile  9/9 r2 c2 at (+16.972, +16.458) mm  mean 15981.9
+motors released (M84)
+9 tiles; sharpness median 0.03276, min 0.02712

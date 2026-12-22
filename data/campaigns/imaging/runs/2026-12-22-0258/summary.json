@@ -1,0 +1,17 @@
+{
+  "target": "Commonlands 36 FocusCard (printed Siemens star), face up on the build plate",
+  "card_mm": {
+    "mosaic_edge_fit": {"sides": [63.289, 63.300, 63.260, 63.274], "long": 63.287, "short": 63.275,
+                        "corner_angles_deg": [89.826, 90.148, 89.828, 90.198], "diagonals": [89.628, 89.357]},
+    "homed_edge_seek": {"width_x": 63.255, "height_y": 63.215},
+    "nominal": null
+  },
+  "card_edges_xy_mm": {"-X": 188.974, "+X": 252.229, "-Y": 289.062, "+Y": 352.277},
+  "card_centre_xy_mm": [220.60, 320.67],
+  "star_centre_xy_mm": [220.98, 319.86],
+  "scale_px_per_mm": {"x": 87.068, "y": 87.298, "um_per_px": 11.47},
+  "camera_rotation_deg": 1.70,
+  "axis_skew_deg": -0.195,
+  "xy_scale_ratio": 0.9974,
+  "reach_mm_from_star": {"+X": 131.02, "-X": 217.48, "+Y": 41.14, "-Y": 316.36}
+}

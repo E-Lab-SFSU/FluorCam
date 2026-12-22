@@ -1,0 +1,123 @@
+{
+  "star_center_xy": [
+    220.98,
+    319.86
+  ],
+  "goto_xy": [
+    220.98,
+    319.86
+  ],
+  "homing_travel_mm": [
+    133.975,
+    40.2
+  ],
+  "edges_xy": {
+    "+X": 252.229,
+    "-X": 188.974,
+    "+Y": 352.277,
+    "-Y": 289.062
+  },
+  "edge_status": {
+    "+X": "edge",
+    "-X": "edge",
+    "+Y": "edge",
+    "-Y": "edge"
+  },
+  "reach_mm_from_star": {
+    "+X": 131.02,
+    "-X": 217.48,
+    "+Y": 41.14,
+    "-Y": 316.36
+  },
+  "card_width_mm": 63.255,
+  "card_height_mm": 63.215,
+  "corners": {
+    "+X+Y": {
+      "xy": [
+        252.229,
+        352.277
+      ],
+      "in_reach": true
+    },
+    "-X+Y": {
+      "xy": [
+        188.974,
+        352.277
+      ],
+      "in_reach": true
+    },
+    "-X-Y": {
+      "xy": [
+        188.974,
+        289.062
+      ],
+      "in_reach": true
+    },
+    "+X-Y": {
+      "xy": [
+        252.229,
+        289.062
+      ],
+      "in_reach": true
+    }
+  },
+  "J_px_per_mm": [
+    [
+      -87.0361,
+      2.2696
+    ],
+    [
+      2.6123,
+      87.244
+    ]
+  ],
+  "samples": {
+    "+X": [
+      {
+        "offset_mm": 17.713,
+        "status": "edge",
+        "t_px": 1178.6
+      }
+    ],
+    "-X": [
+      {
+        "offset_mm": 17.713,
+        "status": "edge",
+        "t_px": 1244.56
+      }
+    ],
+    "+Y": [
+      {
+        "offset_mm": 9.992,
+        "status": "card",
+        "t_px": null
+      },
+      {
+        "offset_mm": 19.983,
+        "status": "card",
+        "t_px": null
+      },
+      {
+        "offset_mm": 29.975,
+        "status": "edge",
+        "t_px": 213.13
+      }
+    ],
+    "-Y": [
+      {
+        "offset_mm": 9.992,
+        "status": "card",
+        "t_px": null
+      },
+      {
+        "offset_mm": 19.983,
+        "status": "edge",
+        "t_px": 943.85
+      }
+    ]
+  },
+  "exposure_us": 15000000,
+  "gain": 500,
+  "offset": 120,
+  "format": "RAW16"
+}
