@@ -26,3 +26,5 @@ FluorCam changes from the stock SV08 config:
 
 There is no Z stop yet: `stepper_z` homes on the removed print head's probe (`probe:z_virtual_endstop`). **Never home Z.** Focus moves use `focus-sweep` in [`../camera/`](../camera/).
 
+X/Y can be homed (sensorless, at the X 355 / Y 364 stops), but only with exactly `G28 X Y`. A bare `G28` takes the last `[homing_override]` branch, which raises Z 5 mm and homes Z. Any `G28` also marks Z homed at 0 (`set_position_z: 0`), which is false, so release the motors with `M84` afterwards. On 21 December 2026, X homing skipped about 7 mm of steps against the stop and Y was clean. The stall threshold (`driver_sgthrs: 65` in `[tmc2209 stepper_x]`) may need tuning. `center-target` in [`../camera/`](../camera/) follows these rules.
+

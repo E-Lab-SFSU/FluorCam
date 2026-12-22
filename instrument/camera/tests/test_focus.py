@@ -136,9 +136,19 @@ def test_stage_detects_position_mismatch():
         s.move(2)
 
 
-def test_stage_keeps_real_homing():
+def test_stage_distrusts_z_homing_by_default():
+    # Any G28 through [homing_override] marks Z homed at 0, which is false without a Z stop.
     t = FakeMoonraker(homed="xyz")
     s = make_stage(t)
+    s.start()
+    s.release()
+    assert any(c.startswith("SET_KINEMATIC_POSITION") for c in t.sent)
+    assert t.sent[-1] == "M84"
+
+
+def test_stage_keeps_real_homing_when_trusted():
+    t = FakeMoonraker(homed="xyz")
+    s = ZStage(t, up_mm=10, down_mm=10, sleep=lambda _s: None, trust_z_homing=True)
     s.start()
     s.release()
     assert not any(c.startswith(("SET_KINEMATIC_POSITION", "M84")) for c in t.sent)

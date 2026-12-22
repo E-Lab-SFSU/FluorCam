@@ -1,6 +1,6 @@
 # Camera
 
-Camera control that runs on the **gateway** (Raspberry Pi 5). Hardware is the Player One Uranus-M PRO (**mono** IMX585). Full control stack (SDK / Picamera2 / OpenCV backends for exposure, gain, stills, raw burst) will grow under `src/`. Today: `grab-mean`, `auto-expose` and `focus-sweep`.
+Camera control that runs on the **gateway** (Raspberry Pi 5). Hardware is the Player One Uranus-M PRO (**mono** IMX585). Full control stack (SDK / Picamera2 / OpenCV backends for exposure, gain, stills, raw burst) will grow under `src/`. Today: `grab-mean`, `auto-expose`, `focus-sweep` and `center-target`.
 
 **Campaign 2 (imaging):** wiki [Campaign-Imaging](https://github.com/E-Lab-SFSU/FluorCam/wiki/Campaign-Imaging) · published runs [data/campaigns/imaging/](../../data/campaigns/imaging/) (first-light is a phase of this campaign).
 
@@ -91,7 +91,7 @@ The gantry has **no Z stop yet**, so the command works relative to where the cam
 
 | Rule | Behavior |
 |------|----------|
-| Homing | Never homes. If Z is not homed, it declares the start position with `SET_KINEMATIC_POSITION` and releases the motors with `M84` at the end. |
+| Homing | Never homes. It declares the start position with `SET_KINEMATIC_POSITION` and releases the motors with `M84` at the end. It ignores a "homed" Z unless `--trust-z-homing` is given: any `G28` marks Z homed at 0 (`set_position_z: 0` in `[homing_override]`), which is false until there is a Z stop. |
 | Envelope | `--up-mm` / `--down-mm` are required. It never sends a target outside them. |
 | Axes | Z only. It never commands X or Y. |
 | Checks | Each move runs at 5 mm/s by default, waits for completion and checks Klipper's reported Z. Any error stops the sweep and releases the motors. |
@@ -111,6 +111,32 @@ Ambient light drifts during a sweep. On 21 December 2026 it fell 36% in 4 minute
 The output directory holds `log.csv` (raw and drift-corrected scores, mean brightness), a preview per step, `final_full.png` and `summary.json`. If the best point sits on the envelope edge, `at_limit` is true and the real peak may lie beyond it. Re-run with a wider envelope from the new position.
 
 On 21 December 2026, the Siemens star came into focus about 118 mm above the camera's starting height, with roughly 4 mm of depth of focus. Without a Z reference, that height can't be repeated yet.
+
+## Centre the target (X/Y on the gantry)
+
+`center-target` moves the gantry in X/Y until the Siemens star sits in the middle of the frame:
+
+```bash
+python -m fluorcam_camera center-target --out ~/fluorcam-data/live/center-$(date +%F)
+python -m fluorcam_camera center-target --home-xy --out …                    # also report absolute XY
+python -m fluorcam_camera center-target --home-xy --goto 220.98 319.86 --out …  # a stored card position
+```
+
+1. Find the star centre: a least-squares intersection of the spoke edges, re-solved on a window centred on the star (about 1 px on synthetic stars).
+2. Calibrate with two 2 mm moves (+X, +Y) to get pixels per mm and the camera's rotation. Skip this with `--calibration` and an earlier `summary.json`.
+3. Move to centre it, and repeat until it is within `--tolerance-px` (default 10).
+
+| Rule | Behavior |
+|------|----------|
+| Z | Never commanded. |
+| Homing | Without `--home-xy`, never homes and works relative to where the camera is. With it, sends exactly `G28 X Y` (a bare `G28` homes Z through `[homing_override]`). It then returns to the start point, using the MCU step counters to measure the homing travel, or goes to `--goto`. |
+| Envelope | Every move stays within `--envelope-mm` (default 15) of the start or `--goto` point. Each move is checked against Klipper's reported position. Single corrections over `--max-step-mm` are refused. |
+| End | Always `M84`: any `G28` marks Z homed at 0, which is false. |
+| Heater | Refuses to start unless the nozzle heater target is 0. |
+
+Exposure is auto-exposed once before any move, unless `--exposure-us` is given. Output: `summary.json` (move, final offset, px/mm, µm/px, and the absolute `target_center_xy` when homed), `log.json`, a preview per step and `final_full.png`.
+
+On 21 December 2026 the scale was 12.2 µm/px on the card (field about 47 × 27 mm). The camera is rotated 1–2° from the gantry axes. After `G28 X Y` the star centre was at X 220.98, Y 319.86. X homing slipped about 7 mm against the stop (Y was clean), so treat stored XY as a starting point and let the command re-centre.
 
 Unit tests (no camera):
 

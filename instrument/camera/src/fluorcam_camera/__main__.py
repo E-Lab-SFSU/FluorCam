@@ -1,4 +1,4 @@
-"""CLI: python -m fluorcam_camera grab-mean | auto-expose | focus-sweep"""
+"""CLI: python -m fluorcam_camera grab-mean | auto-expose | focus-sweep | center-target"""
 
 from __future__ import annotations
 
@@ -71,8 +71,57 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--lib", type=str, default=None, help="Path to libPlayerOneCamera.so (or PLAYERONE_SDK_LIB)")
     f.add_argument("--moonraker", type=str, default=None, help="Moonraker URL (default gantry on the link)")
     f.add_argument("--out", type=Path, required=True, help="Output directory (log, previews, final frame)")
+    f.add_argument("--trust-z-homing", action="store_true",
+                   help="Use Klipper's Z if homed. Only with a real Z stop: today any G28 marks Z homed at 0")
     add_exposure_args(f, "Exposure stays fixed for the whole sweep so frames are comparable.")
+
+    c = sub.add_parser(
+        "center-target",
+        help="Move the gantry in X/Y until the Siemens star is centred in the frame (never homes Z)",
+        description=(
+            "Finds the star centre, calibrates with two small moves (+X, +Y), then moves to centre it. "
+            "Never commands Z. --envelope-mm bounds every move around the start (or --goto) point. "
+            "--home-xy homes X/Y with exactly 'G28 X Y' first and reports the target's absolute XY. "
+            "Always ends with M84 (any G28 marks Z homed at 0, which is false). "
+            "Requires the nozzle heater target to be 0."
+        ),
+    )
+    c.add_argument("--envelope-mm", type=float, default=15.0, help="Max X/Y offset from the start point (default 15)")
+    c.add_argument("--home-xy", action="store_true",
+                   help="Home X/Y (exactly G28 X Y), then return to the start point or --goto")
+    c.add_argument("--goto", type=float, nargs=2, metavar=("X", "Y"), default=None,
+                   help="With --home-xy: absolute XY to start from (e.g. a stored card position)")
+    c.add_argument("--calibration", type=Path, default=None,
+                   help="summary.json from an earlier run: reuse its px/mm instead of calibrating")
+    c.add_argument("--cal-mm", type=float, default=2.0, help="Calibration move (default 2)")
+    c.add_argument("--tolerance-px", type=float, default=10.0, help="Stop when within this (default 10)")
+    c.add_argument("--max-step-mm", type=float, default=10.0, help="Refuse larger single corrections (default 10)")
+    c.add_argument("--feed-mm-s", type=float, default=10.0, help="XY speed for centring (default 10)")
+    c.add_argument("--travel-feed-mm-s", type=float, default=50.0, help="XY speed after homing (default 50)")
+    c.add_argument("--settle-s", type=float, default=1.0, help="Wait after each move (default 1)")
+    c.add_argument("--exposure-us", type=int, default=None, help="Fixed exposure; omit to auto-expose first")
+    c.add_argument("--gain", type=int, default=None, help="Fixed gain (default 210 with --exposure-us)")
+    c.add_argument("--index", type=int, default=0, help="Camera index (default 0)")
+    c.add_argument("--lib", type=str, default=None, help="Path to libPlayerOneCamera.so (or PLAYERONE_SDK_LIB)")
+    c.add_argument("--moonraker", type=str, default=None, help="Moonraker URL (default gantry on the link)")
+    c.add_argument("--out", type=Path, required=True, help="Output directory (log, previews, final frame)")
+    add_exposure_args(c, "Exposure is chosen once, before any move.")
     return p
+
+
+def resolve_exposure(args: argparse.Namespace, log) -> dict:
+    """Exposure, gain and offset for a run: fixed from the flags, or auto-exposed once."""
+    from fluorcam_camera.exposure import offset_for_gain
+
+    if args.exposure_us is None:
+        res, off, _ = run_auto_expose(args, log)
+        exp = dict(exposure_us=res.settings.exposure_us, gain=res.settings.gain, offset=off)
+    else:
+        gain = args.gain if args.gain is not None else 210
+        off = args.offset if args.offset is not None else offset_for_gain(gain)
+        exp = dict(exposure_us=args.exposure_us, gain=gain, offset=off)
+    log(f"exposure {exp['exposure_us'] / 1e6:.4f} s, gain {exp['gain']}, offset {exp['offset']}")
+    return exp
 
 
 def policy_from_args(args: argparse.Namespace):
@@ -159,14 +208,13 @@ def cmd_focus_sweep(args: argparse.Namespace) -> int:
         down_mm=args.down_mm,
         feed_mm_s=args.feed_mm_s,
         settle_s=args.settle_s,
+        trust_z_homing=args.trust_z_homing,
     )
     rows = []
     last = {}
 
     def log(msg: str) -> None:
         print(msg, flush=True)
-
-    from fluorcam_camera.exposure import offset_for_gain
 
     exp = {}
 
@@ -183,14 +231,7 @@ def cmd_focus_sweep(args: argparse.Namespace) -> int:
 
     code = 0
     try:
-        if args.exposure_us is None:
-            res, off, _ = run_auto_expose(args, log)
-            exp.update(exposure_us=res.settings.exposure_us, gain=res.settings.gain, offset=off)
-        else:
-            gain = args.gain if args.gain is not None else 210
-            off = args.offset if args.offset is not None else offset_for_gain(gain)
-            exp.update(exposure_us=args.exposure_us, gain=gain, offset=off)
-        log(f"exposure {exp['exposure_us'] / 1e6:.4f} s, gain {exp['gain']}, offset {exp['offset']}")
+        exp.update(resolve_exposure(args, log))
         stage.start()
         result = run_sweep(plan, stage.move, measure, log)
         for row, smp in zip(rows, result.samples):
@@ -228,6 +269,86 @@ def cmd_focus_sweep(args: argparse.Namespace) -> int:
             print(f"M84 failed: {exc}", file=sys.stderr)
             code = code or 1
         print(f"camera left at dz={stage.dz:+.2f} mm from the start", flush=True)
+    return code
+
+
+def cmd_center_target(args: argparse.Namespace) -> int:
+    import numpy as np
+    from PIL import Image
+
+    from fluorcam_camera.grab import grab_frame
+    from fluorcam_camera.stage import DEFAULT_MOONRAKER, MoonrakerHttp, XYStage
+    from fluorcam_camera.target import CenteringPlan, frame_offset, run_centering
+
+    if args.goto is not None and not args.home_xy:
+        print("--goto needs --home-xy: XY positions only mean something after homing", file=sys.stderr)
+        return 2
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    plan = CenteringPlan(cal_mm=args.cal_mm, tolerance_px=args.tolerance_px, max_step_mm=args.max_step_mm)
+    J = None
+    if args.calibration is not None:
+        J = np.array(json.loads(args.calibration.read_text())["J_px_per_mm"], dtype=float)
+    stage = XYStage(MoonrakerHttp(args.moonraker or DEFAULT_MOONRAKER), envelope_mm=args.envelope_mm,
+                    feed_mm_s=args.feed_mm_s, travel_feed_mm_s=args.travel_feed_mm_s, settle_s=args.settle_s)
+    exp = {}
+    last = {}
+
+    def log(msg: str) -> None:
+        print(msg, flush=True)
+
+    def measure(tag: str):
+        r = grab_frame(index=args.index, exposure_us=exp["exposure_us"], gain=exp["gain"],
+                       offset=exp["offset"], raw16=args.raw16, lib_path=args.lib)
+        last["frame"] = r.frame
+        preview = Image.fromarray(to8(r.frame))
+        preview.thumbnail((960, 960))
+        preview.save(out / f"{len(list(out.glob('[0-9][0-9]_*.png'))) + 1:02d}_{tag}.png")
+        return frame_offset(r.frame)
+
+    code = 0
+    result = None
+    try:
+        exp.update(resolve_exposure(args, log))
+        stage.start(home=args.home_xy, goto=tuple(args.goto) if args.goto else None)
+        if stage.homing_travel_mm is not None:
+            log(f"homed X/Y; homing travel ({stage.homing_travel_mm[0]:+.3f}, {stage.homing_travel_mm[1]:+.3f}) mm; "
+                f"start point X={stage.center[0]:.3f} Y={stage.center[1]:.3f}")
+        result = run_centering(plan, stage.move, measure, J=J, log=log)
+        Image.fromarray(last["frame"]).save(out / "final_full.png")
+        absolute = stage.absolute()
+        summary = {
+            "converged": result.converged,
+            "move_from_start_mm": [round(v, 3) for v in result.position_mm],
+            "final_offset_px": [round(v, 2) for v in result.offset_px],
+            "target_center_xy": [round(v, 3) for v in absolute] if absolute else None,
+            "homed_xy": stage.homed,
+            "homing_travel_mm": [round(v, 3) for v in stage.homing_travel_mm] if stage.homing_travel_mm else None,
+            "J_px_per_mm": result.J_px_per_mm,
+            "scale_um_per_px": round(result.scale_um_per_px, 3),
+            **exp,
+            "format": "RAW16" if args.raw16 else "RAW8",
+        }
+        (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+        print(json.dumps(summary, indent=2))
+        if not result.converged:
+            print("WARNING: star not within tolerance after the last correction", file=sys.stderr)
+            code = 1
+    except SdkMissingError as exc:
+        print(str(exc), file=sys.stderr)
+        code = 2
+    except Exception as exc:  # noqa: BLE001 - always fall through to release
+        print(f"center-target aborted: {exc}", file=sys.stderr)
+        code = 1
+    finally:
+        if result is not None:
+            (out / "log.json").write_text(json.dumps(result.samples, indent=2) + "\n")
+        try:
+            stage.release()
+            print("motors released (M84)", flush=True)
+        except Exception as exc:  # noqa: BLE001
+            print(f"M84 failed: {exc}", file=sys.stderr)
+            code = code or 1
     return code
 
 
@@ -291,6 +412,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return cmd_grab_mean(args)
     if args.cmd == "auto-expose":
         return cmd_auto_expose(args)
+    if args.cmd == "center-target":
+        return cmd_center_target(args)
     if args.cmd == "focus-sweep":
         return cmd_focus_sweep(args)
     return 1
