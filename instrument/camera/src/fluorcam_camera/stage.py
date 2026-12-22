@@ -218,7 +218,10 @@ class XYStage:
             raise StageError("call start() first")
         if abs(dx) > self.envelope_mm + 1e-9 or abs(dy) > self.envelope_mm + 1e-9:
             raise StageError(f"refusing ({dx:+.3f}, {dy:+.3f}) mm: envelope is +/-{self.envelope_mm}")
-        self._goto_abs(self.center[0] + dx, self.center[1] + dy, self.feed)
+        x, y = self.center[0] + dx, self.center[1] + dy
+        if self.homed and not (self.x_range[0] <= x <= self.x_range[1] and self.y_range[0] <= y <= self.y_range[1]):
+            raise StageError(f"refusing ({x:.2f}, {y:.2f}): outside the XY range")
+        self._goto_abs(x, y, self.feed)
         self.offset = (dx, dy)
 
     def absolute(self) -> Optional[Tuple[float, float]]:

@@ -1,4 +1,4 @@
-"""CLI: python -m fluorcam_camera grab-mean | auto-expose | focus-sweep | center-target"""
+"""CLI: python -m fluorcam_camera grab-mean | auto-expose | focus-sweep | center-target | mosaic | stitch | read-qr"""
 
 from __future__ import annotations
 
@@ -106,6 +106,66 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--moonraker", type=str, default=None, help="Moonraker URL (default gantry on the link)")
     c.add_argument("--out", type=Path, required=True, help="Output directory (log, previews, final frame)")
     add_exposure_args(c, "Exposure is chosen once, before any move.")
+
+    m = sub.add_parser(
+        "mosaic",
+        help="Capture a grid of tiles over the card with X/Y moves (never commands Z)",
+        description=(
+            "Covers --width-mm x --height-mm (gantry X x Y) centred on where the camera is now. "
+            "Every tile is approached from -X/-Y, the gantry dwells --settle-s before each frame "
+            "and acceleration is lowered for the run. Returns to the start and sends M84. "
+            "Stitch afterwards with 'stitch'. Requires the nozzle heater target to be 0."
+        ),
+    )
+    m.add_argument("--width-mm", type=float, required=True, help="Extent to cover along gantry X")
+    m.add_argument("--height-mm", type=float, required=True, help="Extent to cover along gantry Y")
+    m.add_argument("--calibration", type=Path, required=True,
+                   help="summary.json from center-target (its J_px_per_mm lays out the grid)")
+    m.add_argument("--overlap", type=float, default=0.30, help="Minimum tile overlap (default 0.30)")
+    m.add_argument("--max-envelope-mm", type=float, default=30.0,
+                   help="Refuse plans reaching further than this from the start (default 30)")
+    m.add_argument("--backlash-mm", type=float, default=0.5, help="Approach offset in -X/-Y (default 0.5)")
+    m.add_argument("--home-xy", action="store_true", help="Home X/Y (exactly G28 X Y) first; needs --goto")
+    m.add_argument("--goto", type=float, nargs=2, metavar=("X", "Y"), default=None,
+                   help="With --home-xy: absolute XY of the mosaic centre")
+    m.add_argument("--feed-mm-s", type=float, default=10.0, help="XY speed between tiles (default 10)")
+    m.add_argument("--travel-feed-mm-s", type=float, default=30.0, help="XY speed after homing (default 30)")
+    m.add_argument("--accel", type=float, default=500.0,
+                   help="Acceleration in mm/s^2 for the run, restored at the end (default 500; 0 keeps it)")
+    m.add_argument("--settle-s", type=float, default=5.0,
+                   help="Dwell after each move before the frame; the camera mount rings (default 5)")
+    m.add_argument("--exposure-us", type=int, default=None, help="Fixed exposure; omit to auto-expose first")
+    m.add_argument("--gain", type=int, default=None, help="Fixed gain (default 210 with --exposure-us)")
+    m.add_argument("--index", type=int, default=0, help="Camera index (default 0)")
+    m.add_argument("--lib", type=str, default=None, help="Path to libPlayerOneCamera.so (or PLAYERONE_SDK_LIB)")
+    m.add_argument("--moonraker", type=str, default=None, help="Moonraker URL (default gantry on the link)")
+    m.add_argument("--dry-run", action="store_true", help="Print the plan and exit (no camera, no motion)")
+    m.add_argument("--frame-hw", type=int, nargs=2, default=[2180, 3856], metavar=("H", "W"),
+                   help="Frame size for planning (default IMX585 full frame 2180 3856)")
+    m.add_argument("--out", type=Path, required=True, help="Output directory (tiles, tiles.json)")
+    add_exposure_args(m, "Exposure is chosen once, before any move, and held for every tile.")
+
+    s = sub.add_parser("stitch", help="Stitch a mosaic directory and measure the card (needs OpenCV)")
+    s.add_argument("tiles", type=Path, help="Directory written by 'mosaic' (holds tiles.json)")
+    s.add_argument("--out", type=Path, default=None, help="Output directory (default <tiles>/stitch)")
+    s.add_argument("--scale", type=float, default=0.5, help="Composite scale vs. tile pixels (default 0.5)")
+    s.add_argument("--card", choices=["auto", "light", "dark"], default="auto",
+                   help="Card brighter or darker than the bed (default auto)")
+    s.add_argument("--expect-mm", type=float, nargs=2, default=None, metavar=("A", "B"),
+                   help="Nominal card size (e.g. from its QR code) to validate against")
+    s.add_argument("--black", type=float, default=0.0, help="Black level to subtract before gain matching")
+    s.add_argument("--min-response", type=float, default=0.08, help="Phase-correlation acceptance (default 0.08)")
+    s.add_argument("--no-measure", action="store_true", help="Stitch only")
+
+    q = sub.add_parser("read-qr", help="Decode QR codes from image files or a live frame (needs OpenCV)")
+    q.add_argument("--image", type=Path, nargs="+", default=None,
+                   help="Image files (e.g. a phone photo of the card back); omit to grab a live frame")
+    q.add_argument("--save", type=Path, default=None, help="Live mode: save the frame here")
+    q.add_argument("--exposure-us", type=int, default=None, help="Live mode: fixed exposure; omit to auto-expose")
+    q.add_argument("--gain", type=int, default=None, help="Live mode: fixed gain (default 210 with --exposure-us)")
+    q.add_argument("--index", type=int, default=0, help="Camera index (default 0)")
+    q.add_argument("--lib", type=str, default=None, help="Path to libPlayerOneCamera.so (or PLAYERONE_SDK_LIB)")
+    add_exposure_args(q, "Prints JSON with the decoded text and any dimensions found in it.")
     return p
 
 
@@ -352,6 +412,202 @@ def cmd_center_target(args: argparse.Namespace) -> int:
     return code
 
 
+def cmd_mosaic(args: argparse.Namespace) -> int:
+    import time
+
+    import numpy as np
+    from PIL import Image
+
+    from fluorcam_camera.focus import sharpness
+    from fluorcam_camera.grab import grab_frame
+    from fluorcam_camera.mosaic import camera_rotation_deg, field_mm, plan_tiles, run_capture
+    from fluorcam_camera.stage import DEFAULT_MOONRAKER, MoonrakerHttp, XYStage
+
+    if args.home_xy != (args.goto is not None):
+        print("--home-xy and --goto go together: the mosaic centre must be known after homing", file=sys.stderr)
+        return 2
+    cal = json.loads(args.calibration.read_text())
+    J = np.array(cal["J_px_per_mm"], dtype=float)
+    frame_hw = tuple(args.frame_hw)
+    tiles = plan_tiles(J, frame_hw, args.width_mm, args.height_mm, args.overlap)
+    reach = max(max(abs(t["dx_mm"]), abs(t["dy_mm"])) for t in tiles) + args.backlash_mm
+    fx, fy = field_mm(J, frame_hw)
+    rows = 1 + max(t["row"] for t in tiles)
+    cols = 1 + max(t["col"] for t in tiles)
+    print(f"plan: {cols} x {rows} = {len(tiles)} tiles, field {fx:.1f} x {fy:.1f} mm, "
+          f"reach +/-{reach:.2f} mm, camera rotation {camera_rotation_deg(J):+.2f} deg", flush=True)
+    if reach > args.max_envelope_mm:
+        print(f"plan reaches {reach:.1f} mm from the start, over --max-envelope-mm {args.max_envelope_mm}",
+              file=sys.stderr)
+        return 2
+    if args.dry_run:
+        print(json.dumps(tiles, indent=2))
+        return 0
+
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    t = MoonrakerHttp(args.moonraker or DEFAULT_MOONRAKER)
+    stage = XYStage(t, envelope_mm=reach + 1e-6, feed_mm_s=args.feed_mm_s,
+                    travel_feed_mm_s=args.travel_feed_mm_s, settle_s=args.settle_s)
+    exp = {}
+    records = []
+    old_accel = None
+
+    def log(msg: str) -> None:
+        print(msg, flush=True)
+
+    def grab(tile):
+        r = grab_frame(index=args.index, exposure_us=exp["exposure_us"], gain=exp["gain"],
+                       offset=exp["offset"], raw16=args.raw16, lib_path=args.lib)
+        name = f"tile_r{tile['row']:02d}_c{tile['col']:02d}.png"
+        Image.fromarray(r.frame).save(out / name)            # 8- or 16-bit PNG
+        s, mean = sharpness(r.frame)
+        return {"file": name, "t": round(time.time(), 2), "mean": round(mean, 2), "sharpness": round(s, 5)}
+
+    code = 0
+    try:
+        exp.update(resolve_exposure(args, log))
+        if args.accel > 0:
+            old_accel = float(t.query("toolhead=max_accel")["toolhead"]["max_accel"])
+            t.gcode(f"SET_VELOCITY_LIMIT ACCEL={args.accel:.0f}")
+            log(f"acceleration {old_accel:.0f} -> {args.accel:.0f} mm/s^2 for the run")
+        stage.start(home=args.home_xy, goto=tuple(args.goto) if args.goto else None)
+        records = run_capture(tiles, stage.move, grab, backlash_mm=args.backlash_mm, log=log)
+    except SdkMissingError as exc:
+        print(str(exc), file=sys.stderr)
+        code = 2
+    except Exception as exc:  # noqa: BLE001 - always fall through to release
+        print(f"mosaic aborted after {len(records)} tiles: {exc}", file=sys.stderr)
+        code = 1
+    finally:
+        meta = {
+            "J_px_per_mm": J.tolist(), "calibration": str(args.calibration), "frame_hw": list(frame_hw),
+            "width_mm": args.width_mm, "height_mm": args.height_mm, "overlap": args.overlap,
+            "backlash_mm": args.backlash_mm, "settle_s": args.settle_s, "accel": args.accel,
+            "center_xy": list(stage.center) if stage.homed and stage.center else None,
+            **exp, "format": "RAW16" if args.raw16 else "RAW8",
+            "complete": len(records) == len(tiles), "tiles": records,
+        }
+        (out / "tiles.json").write_text(json.dumps(meta, indent=2) + "\n")
+        if old_accel is not None:
+            try:
+                t.gcode(f"SET_VELOCITY_LIMIT ACCEL={old_accel:.0f}")
+            except Exception as exc:  # noqa: BLE001
+                print(f"restoring acceleration failed: {exc}", file=sys.stderr)
+                code = code or 1
+        try:
+            stage.release()
+            print("motors released (M84)", flush=True)
+        except Exception as exc:  # noqa: BLE001
+            print(f"M84 failed: {exc}", file=sys.stderr)
+            code = code or 1
+    if records:
+        sh = np.array([r["sharpness"] for r in records])
+        print(f"{len(records)} tiles; sharpness median {np.median(sh):.4g}, min {sh.min():.4g}", flush=True)
+    return code
+
+
+def cmd_stitch(args: argparse.Namespace) -> int:
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    from fluorcam_camera.mosaic import (camera_rotation_deg, compare_dimensions, composite, measure_card,
+                                        stitch_tiles, to_u8)
+
+    meta = json.loads((args.tiles / "tiles.json").read_text())
+    tiles = meta["tiles"]
+    if len(tiles) < 2:
+        print("need at least two tiles", file=sys.stderr)
+        return 2
+    out: Path = args.out or (args.tiles / "stitch")
+    out.mkdir(parents=True, exist_ok=True)
+    frames = [np.asarray(Image.open(args.tiles / t["file"])) for t in tiles]
+    J0 = np.array(meta["J_px_per_mm"], dtype=float)
+    res = stitch_tiles(tiles, frames, J0, min_response=args.min_response, black=args.black)
+    used = [p for p in res.pairs if p["used"]]
+    print(f"{len(used)}/{len(res.pairs)} overlaps matched", flush=True)
+
+    J = res.J_fit if res.J_fit is not None else J0
+    summary = {
+        "tiles": len(tiles), "pairs_used": len(used), "pairs": len(res.pairs),
+        "J_calibration": J0.round(4).tolist(),
+        "J_mosaic": res.J_fit.round(4).tolist() if res.J_fit is not None else None,
+        "px_per_mm_x": round(float(np.linalg.norm(J[:, 0])), 4),
+        "px_per_mm_y": round(float(np.linalg.norm(J[:, 1])), 4),
+        "xy_scale_ratio": round(float(np.linalg.norm(J[:, 0]) / np.linalg.norm(J[:, 1])), 5),
+        "axis_skew_deg": round(float(np.degrees(np.arccos(abs(J[:, 0] @ J[:, 1]) / (
+            np.linalg.norm(J[:, 0]) * np.linalg.norm(J[:, 1]))))) - 90.0, 4),
+        "rotation_deg": {"calibration": round(camera_rotation_deg(J0), 3), "mosaic": round(camera_rotation_deg(J), 3)},
+        "stage_scatter_rms_px": round(res.fit_rms_px, 3) if res.fit_rms_px is not None else None,
+        "max_pair_correction_px": max((float(np.hypot(*p["correction_px"])) for p in used), default=None),
+        "gains": [round(float(g), 4) for g in res.gains],
+        "tile_sharpness": [t.get("sharpness") for t in tiles],
+        "scale": args.scale,
+    }
+    if res.J_fit is None:
+        print("WARNING: too few matched overlaps to refit J; using the calibration", file=sys.stderr)
+
+    img, valid, origin = composite(frames, res.positions_px, res.gains, scale=args.scale, black=args.black)
+    summary["composite_origin_px"] = origin.round(3).tolist()
+    img8 = to_u8(img, valid)
+    Image.fromarray(img8).save(out / "mosaic.png")
+    prev = Image.fromarray(img8)
+    prev.thumbnail((2000, 2000))
+    prev.save(out / "mosaic-preview.png")
+
+    code = 0
+    if not args.no_measure:
+        try:
+            m = measure_card(img, valid, J, args.scale, polarity=args.card)
+            summary["card"] = m.__dict__ | {"complete": m.complete}
+            if args.expect_mm:
+                summary["validation"] = compare_dimensions(m, args.expect_mm)
+            k = prev.width / img8.shape[1]
+            ov = prev.convert("RGB")
+            ImageDraw.Draw(ov).polygon([(x * k, y * k) for x, y in m.corners_px], outline=(255, 40, 40), width=3)
+            ov.save(out / "card-outline.png")
+            if not m.complete:
+                print("WARNING: a card side runs off the mosaic; widen --width-mm/--height-mm", file=sys.stderr)
+        except RuntimeError as exc:
+            print(f"card measurement failed: {exc}", file=sys.stderr)
+            code = 1
+    (out / "pairs.json").write_text(json.dumps(res.pairs, indent=2) + "\n")
+    (out / "stitch.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(json.dumps({k: v for k, v in summary.items() if k not in ("gains", "tile_sharpness")}, indent=2))
+    return code
+
+
+def cmd_read_qr(args: argparse.Namespace) -> int:
+    import numpy as np
+    from PIL import Image, ImageOps
+
+    from fluorcam_camera.mosaic import decode_qr, parse_dimensions
+
+    results = []
+    if args.image:
+        for path in args.image:
+            img = np.asarray(ImageOps.exif_transpose(Image.open(path)).convert("L"))
+            results.append({"source": str(path), "texts": decode_qr(img)})
+    else:
+        from fluorcam_camera.grab import grab_frame
+
+        try:
+            exp = resolve_exposure(args, lambda m: print(m, file=sys.stderr, flush=True))
+            r = grab_frame(index=args.index, exposure_us=exp["exposure_us"], gain=exp["gain"],
+                           offset=exp["offset"], raw16=args.raw16, lib_path=args.lib)
+        except SdkMissingError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        if args.save is not None:
+            args.save.parent.mkdir(parents=True, exist_ok=True)
+            Image.fromarray(r.frame).save(args.save)
+        results.append({"source": "camera", "texts": decode_qr(r.frame)})
+    for res in results:
+        res["dimensions"] = [parse_dimensions(t) for t in res["texts"]]
+    print(json.dumps(results, indent=2))
+    return 0 if any(r["texts"] for r in results) else 1
+
+
 def cmd_grab_mean(args: argparse.Namespace) -> int:
     from fluorcam_camera.grab import grab_frame
 
@@ -416,6 +672,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         return cmd_center_target(args)
     if args.cmd == "focus-sweep":
         return cmd_focus_sweep(args)
+    if args.cmd == "mosaic":
+        return cmd_mosaic(args)
+    if args.cmd == "stitch":
+        return cmd_stitch(args)
+    if args.cmd == "read-qr":
+        return cmd_read_qr(args)
     return 1
 
 
