@@ -11,7 +11,7 @@ Canonical terms for FluorCam. Prefer these in new docs and code comments.
 | **SPI-XI** | Hostname / OS image on the gantry host (`sovol`); Klipper/Moonraker live here |
 | **Camera** | Player One Uranus-M PRO on **USB to the gateway** |
 | **Link** | **Direct Ethernet** between gateway `eth0` and gantry `eth0` (`192.168.50.1` on SPI-XI) |
-| **Lighting** | TBD wavelength-specific **excitation** path for fluorescence; **commanded by the gateway**; may be actuated via gantry Klipper IO, an aux Klipper MCU, or a separate Pi-attached controller (see [lighting-control-options.md](lighting-control-options.md)) |
+| **Lighting** | Wavelength-specific **excitation** path for fluorescence (hardware TBD; for GFP, blue about 470 nm with a green emission filter about 525/50 on the camera, see [GFP wavelength targets](lighting-control-options.md#gfp-wavelength-targets)); **commanded by the gateway**; may be actuated via gantry Klipper IO, an aux Klipper MCU, or a separate Pi-attached controller (see [lighting-control-options.md](lighting-control-options.md)) |
 
 ## Topology
 

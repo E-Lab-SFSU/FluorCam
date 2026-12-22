@@ -2,6 +2,8 @@
 
 Options note — **not** a final lighting design or BOM. The gateway (Pi 5) remains the experiment orchestrator. Lighting hardware is still TBD (wavelength LEDs, blackbody/lamps, grating sweep, beam rotation).
 
+Wiring and heat-sink plan for the blue LEDs on hand: [lighting-excitation.md](lighting-excitation.md).
+
 Terms: [glossary.md](glossary.md). Gantry vendor IO notes: [vendors/sovol-sv08.md](vendors/sovol-sv08.md).
 
 ```mermaid
@@ -44,6 +46,21 @@ Always audit pins against the live `/home/sovol/printer_data/config/printer.cfg`
 | Separate lighting controller on the **gateway** (GPIO, USB DAC/relay, dedicated MCU not under Klipper) | **Use when** channel count, analog quality, hard real-time, or safety interlocks exceed spare SV08 pins / PWM suitability |
 
 So: we do **not** need custom non-Klipper firmware on the Sovol boards to explore lighting. We **may** need another controller (extra Klipper MCU or Pi-attached) if the modality outgrows spare IO.
+
+## GFP wavelength targets
+
+The first target is GFP in *Drosophila* eggs. These are spectral targets for picking parts, not chosen parts. The LED supplies the **excitation** light. The GFP **emission** is the green signal the camera records.
+
+| Element | Target | Why |
+|---------|--------|-----|
+| Excitation LED | Blue, about **470 nm** (465–490 nm) | EGFP absorbs most strongly at 488 nm. 470 nm LEDs are common. |
+| Excitation filter (in front of the LED) | Blue band-pass, for example **470/40** | Blue LEDs also emit some green light, which would pass the emission filter and raise the background. |
+| GFP emission | Peak about **507–510 nm** | The signal |
+| Emission filter (camera filter flange) | Green band-pass, about **525/50** (about 500–550 nm) | Blocks reflected excitation light, which is far brighter than the emission |
+
+Notation: 525/50 means centred at 525 nm, 50 nm wide.
+
+These numbers assume EGFP or a similar variant (S65T and its descendants), which most current fly lines carry. Wild-type GFP absorbs best at 395 nm and only weakly near 475 nm, so confirm the variant from the fly stock's description before buying an LED. The deep-red LEDs on hand don't excite GFP.
 
 ## Candidate modalities (inventory only)
 
