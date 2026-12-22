@@ -16,4 +16,7 @@ instrument/camera/.venv/
 # Live spool is on the gateway, never the repo
 /fluorcam-data/
 
+# Scratch and local mirrors of gateway data (e.g. tmp/fluorcam-data/)
+/tmp/
+
 # Published campaign data: see data/.gitignore (raw/processed ignored; small text + manifests tracked)

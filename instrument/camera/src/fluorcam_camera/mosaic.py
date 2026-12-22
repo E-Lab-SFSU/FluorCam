@@ -373,7 +373,9 @@ def _card_mask(small8: np.ndarray, valid: np.ndarray, polarity: str):
     found = {}
     for pol in ("light", "dark"):
         m = ((small8 > thr) if pol == "light" else (small8 <= thr)) & valid
-        m = cv2.morphologyEx(m.astype(np.uint8) * 255, cv2.MORPH_CLOSE, kern)
+        # Drop specks first (the bed glitters): the large close would bridge them into one region.
+        m = cv2.morphologyEx(m.astype(np.uint8) * 255, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, kern)
         m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
         cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         if not cs:

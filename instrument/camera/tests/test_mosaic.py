@@ -129,6 +129,24 @@ def test_card_measured_in_mm(synthetic_mosaic):
     assert abs(v["long_error_mm"]) < 0.25 and abs(v["short_error_mm"]) < 0.25
 
 
+def test_card_measured_on_a_glittering_bed(synthetic_mosaic):
+    """Sparse bright specks on the bed (as on the real one) must not merge into a 'light region'."""
+    from fluorcam_camera.mosaic import measure_card
+
+    _, _, res, img, valid = synthetic_mosaic
+    img = img.copy()
+    rng = np.random.default_rng(11)
+    bright = float(np.percentile(img[valid], 99.5))
+    n = int(0.002 * img.size)                                   # 2x2 specks: ~0.8% of pixels
+    ys, xs = rng.integers(0, img.shape[0] - 1, n), rng.integers(0, img.shape[1] - 1, n)
+    for dy in (0, 1):
+        for dx in (0, 1):
+            img[ys + dy, xs + dx] = np.maximum(img[ys + dy, xs + dx], bright)
+    m = measure_card(img, valid, res.J_fit, scale=1.0)
+    assert m.long_mm == pytest.approx(CARD_MM[0], abs=0.3)
+    assert m.short_mm == pytest.approx(CARD_MM[1], abs=0.3)
+
+
 def test_second_pass_recovers_overlaps_rejected_by_a_wrong_calibration():
     pytest.importorskip("cv2")
     from fluorcam_camera.mosaic import stitch_tiles
