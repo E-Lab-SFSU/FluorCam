@@ -22,6 +22,12 @@ runs/<YYYY-MM-DD-HHMM>/
   processed/          # gitignored — derived stacks stay off GitHub
 ```
 
+Runs so far:
+
+| Run | Kind | Result |
+|-----|------|--------|
+| [2026-12-22-0049](runs/2026-12-22-0049/) | Z focus sweep on the Siemens star, ambient light | Best focus about 122 mm above the session start ([notes](runs/2026-12-22-0049/NOTES.md)) |
+
 Bulk media stays on instrument/lab storage; record its location in `manifest.json` (`git_policy: "metadata_only"` when applicable). Do not use Teams or OneDrive for dataflow.
 
 See [data/README.md](../../README.md) for the shared tracking policy.

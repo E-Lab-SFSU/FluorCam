@@ -1,0 +1,133 @@
+{
+  "schema": "fluorcam.data.run.v1",
+  "campaign": "imaging",
+  "run_id": "2026-12-22-0049",
+  "created_utc": "2026-12-22T00:49:00+00:00",
+  "kind": "focus_sweep",
+  "git_policy": "small_text_and_metadata",
+  "camera": {
+    "model": "Uranus-M PRO",
+    "sensor": "IMX585",
+    "format": "RAW8",
+    "width": 3856,
+    "height": 2180,
+    "exposure_us": 5000000,
+    "gain": 459,
+    "offset": 6,
+    "exposure_source": "auto-expose"
+  },
+  "target": "Siemens star (printed), ambient light only",
+  "software": {
+    "package": "instrument/camera",
+    "command": "focus-sweep --up-mm 20 --down-mm 20",
+    "commit": "e946239"
+  },
+  "result": {
+    "best_dz_mm": -2.5,
+    "parabola_peak_dz_mm": -1.763,
+    "height_above_session_start_mm": 122.2,
+    "depth_of_focus_mm": 4,
+    "z_reference": "none (gantry has no Z stop; heights relative to session start)"
+  },
+  "files": [
+    {
+      "bytes": 3539,
+      "path": "NOTES.md",
+      "role": "notes"
+    },
+    {
+      "bytes": 423663,
+      "path": "preview-center-1to1.png",
+      "role": "preview"
+    },
+    {
+      "bytes": 610149,
+      "path": "preview.png",
+      "role": "preview"
+    },
+    {
+      "bytes": 298,
+      "path": "summary.json",
+      "role": "summary"
+    },
+    {
+      "bytes": 1289,
+      "path": "sweeps/a/log.csv",
+      "role": "sweep_log"
+    },
+    {
+      "bytes": 1381,
+      "path": "sweeps/a/run.log",
+      "role": "sweep_console"
+    },
+    {
+      "bytes": 1170,
+      "path": "sweeps/b/log.csv",
+      "role": "sweep_log"
+    },
+    {
+      "bytes": 1291,
+      "path": "sweeps/b/run.log",
+      "role": "sweep_console"
+    },
+    {
+      "bytes": 1242,
+      "path": "sweeps/c/log.csv",
+      "role": "sweep_log"
+    },
+    {
+      "bytes": 1548,
+      "path": "sweeps/c/run.log",
+      "role": "sweep_console"
+    },
+    {
+      "bytes": 293,
+      "path": "sweeps/c/summary.json",
+      "role": "sweep_summary"
+    },
+    {
+      "bytes": 2009,
+      "path": "sweeps/d/log.csv",
+      "role": "sweep_log"
+    },
+    {
+      "bytes": 1763,
+      "path": "sweeps/d/run.log",
+      "role": "sweep_console"
+    }
+  ],
+  "bulk": [
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/focus-sweep-2026-12-21/final_full.png",
+      "sweep": "a",
+      "bytes": 3880725,
+      "sha256": "60d5f7d69bbfbf5bc536d691d2a4eae410ea6246858d5b75dcbbe6ee275554a3",
+      "format": "PNG, 8-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/focus-sweep-2026-12-21b/final_full.png",
+      "sweep": "b",
+      "bytes": 3828556,
+      "sha256": "b59b065201cb29b6860e478f7ebd8ca98d5c9c283212c88bc15c7510fb763a5d",
+      "format": "PNG, 8-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/focus-sweep-2026-12-21c/final_full.png",
+      "sweep": "c",
+      "bytes": 5208920,
+      "sha256": "1464ed4eaa27fd6ae69fab7ff6745b26d43c620b383df8e0988146c8b4b8bc26",
+      "format": "PNG, 8-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/focus-sweep-2026-12-21d/final_full.png",
+      "sweep": "d",
+      "bytes": 6009123,
+      "sha256": "be4f39f896523529c60ea1bd79689e38c3d3b0f3d2da337bc3351eafeaf18756",
+      "format": "PNG, 8-bit mono, 3856x2180"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+pre: {'extruder': {'target': 0.0, 'temperature': 22.9}, 'toolhead': {'homed_axes': ''}, 'webhooks': {'state': 'ready'}}
+start   dz=  +0.00  sharp=0.04460  mean=16.8
+climb2  dz=  +2.00  sharp=0.04638  mean=17.0
+climb2  dz=  +4.00  sharp=0.04798  mean=17.1
+climb2  dz=  +6.00  sharp=0.04940  mean=17.4
+climb2  dz=  +8.00  sharp=0.05094  mean=17.6
+climb2  dz= +10.00  sharp=0.05190  mean=17.8
+climb2  dz= +12.00  sharp=0.05287  mean=18.0
+climb2  dz= +14.00  sharp=0.05365  mean=18.2
+climb2  dz= +16.00  sharp=0.05394  mean=18.4
+climb2  dz= +18.00  sharp=0.05413  mean=18.5
+climb2  dz= +20.00  sharp=0.05401  mean=18.6
+climb2  dz= +22.00  sharp=0.05353  mean=18.7
+fine0.5 dz= +16.00  sharp=0.05334  mean=18.7
+fine0.5 dz= +16.50  sharp=0.05368  mean=18.7
+fine0.5 dz= +17.00  sharp=0.05357  mean=18.8
+fine0.5 dz= +17.50  sharp=0.05336  mean=18.9
+fine0.5 dz= +18.00  sharp=0.05333  mean=18.9
+fine0.5 dz= +18.50  sharp=0.05339  mean=19.0
+fine0.5 dz= +19.00  sharp=0.05336  mean=19.1
+fine0.5 dz= +19.50  sharp=0.05339  mean=19.1
+fine0.5 dz= +20.00  sharp=0.05276  mean=19.2
+final   dz= +16.50  sharp=0.05330  mean=19.2
+{"best_dz_mm_from_this_start": 16.5, "best_dz_mm_from_original": 116.5, "final_sharpness": 0.05329711735248566, "start_sharpness": 0.04459816589951515}
+motors released at dz=+16.50

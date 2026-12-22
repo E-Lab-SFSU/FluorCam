@@ -1,0 +1,28 @@
+pre: {'extruder': {'target': 0.0, 'temperature': 22.98}, 'toolhead': {'homed_axes': ''}, 'webhooks': {'state': 'ready'}}
+start   dz=  +0.00  sharp=0.00821  mean=26.3
+coarse  dz= +10.00  sharp=0.00881  mean=26.1
+coarse  dz= -10.00  sharp=0.00816  mean=25.3
+coarse  dz= +20.00  sharp=0.00998  mean=25.0
+coarse  dz= +30.00  sharp=0.01119  mean=25.1
+coarse  dz= +40.00  sharp=0.01282  mean=25.0
+coarse  dz= +50.00  sharp=0.01506  mean=24.7
+coarse  dz= +60.00  sharp=0.01786  mean=24.5
+coarse  dz= +70.00  sharp=0.02116  mean=24.3
+coarse  dz= +80.00  sharp=0.02542  mean=24.0
+coarse  dz= +90.00  sharp=0.03231  mean=24.0
+coarse  dz=+100.00  sharp=0.04200  mean=23.9
+WARNING: still improving at the envelope edge
+fine2   dz= +90.00  sharp=0.03267  mean=23.4
+fine2   dz= +92.00  sharp=0.03452  mean=23.2
+fine2   dz= +94.00  sharp=0.03655  mean=23.1
+fine2   dz= +96.00  sharp=0.03872  mean=22.9
+fine2   dz= +98.00  sharp=0.04078  mean=22.7
+fine2   dz=+100.00  sharp=0.04270  mean=22.5
+fine0.5 dz= +98.00  sharp=0.04053  mean=22.2
+fine0.5 dz= +98.50  sharp=0.04128  mean=22.0
+fine0.5 dz= +99.00  sharp=0.04182  mean=21.9
+fine0.5 dz= +99.50  sharp=0.04268  mean=21.8
+fine0.5 dz=+100.00  sharp=0.04317  mean=21.6
+final   dz=+100.00  sharp=0.04368  mean=21.1
+{"best_dz_mm": 100.0, "final_sharpness": 0.043676845729351044, "start_sharpness": 0.008208454586565495}
+motors released at dz=+100.00
