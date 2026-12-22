@@ -99,9 +99,16 @@ The gantry has **no Z stop yet**, so the command works relative to where the cam
 
 Unless `--exposure-us` is given, the command auto-exposes once before the first move. It then holds those settings for the whole sweep so the frames are comparable.
 
-The search runs a 10 mm coarse walk in the improving direction, then 2 mm and 0.5 mm grids around the best point. Fine grids and the final park are approached from below to take up backlash. The score is gradient energy over the central crop, normalized by brightness.
+The search runs a 10 mm coarse walk in the improving direction, then 2 mm and 0.5 mm grids around the best point. Fine grids and the final park are approached from below to take up backlash.
 
-The output directory holds `log.csv`, a preview per step, `final_full.png` and `summary.json`. If the best point sits on the envelope edge, `at_limit` is true and the real peak may lie beyond it. Re-run with a wider envelope from the new position.
+Ambient light drifts during a sweep. On 21 December 2026 it fell 36% in 4 minutes, and the first version of the metric read the extra noise as sharper focus. Two corrections handle this now:
+
+| Correction | How | Measured effect |
+|------------|-----|-----------------|
+| Noise-robust score | Gradient energy over the central crop, binned 4×4 (16× less noise variance), divided by contrast² (98th − 2nd percentile). Contrast scales with the light and cancels the black-level offset. | At fixed focus, a 3× drop in light raises the score 3% (the old 2×2, mean² score: +70%). 1 px of blur lowers it 4%. |
+| Drift bracketing | Each fine pass measures a reference Z (the current best) before and after the grid. Every sample is divided by the drift interpolated linearly in time. | `log.csv` keeps both the raw `sharpness` and the `corrected` value used to pick the best. The log prints the drift per pass. |
+
+The output directory holds `log.csv` (raw and drift-corrected scores, mean brightness), a preview per step, `final_full.png` and `summary.json`. If the best point sits on the envelope edge, `at_limit` is true and the real peak may lie beyond it. Re-run with a wider envelope from the new position.
 
 On 21 December 2026, the Siemens star came into focus about 118 mm above the camera's starting height, with roughly 4 mm of depth of focus. Without a Z reference, that height can't be repeated yet.
 

@@ -193,6 +193,8 @@ def cmd_focus_sweep(args: argparse.Namespace) -> int:
         log(f"exposure {exp['exposure_us'] / 1e6:.4f} s, gain {exp['gain']}, offset {exp['offset']}")
         stage.start()
         result = run_sweep(plan, stage.move, measure, log)
+        for row, smp in zip(rows, result.samples):
+            row["corrected"] = smp["corrected"]
         final = measure("final")
         Image.fromarray(last["frame"]).save(out / "final_full.png")  # 8- or 16-bit PNG
         summary = {
@@ -217,7 +219,7 @@ def cmd_focus_sweep(args: argparse.Namespace) -> int:
         code = 1
     finally:
         with open(out / "log.csv", "w", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=["stage", "dz_mm", "sharpness", "mean"])
+            w = csv.DictWriter(fh, fieldnames=["stage", "dz_mm", "sharpness", "corrected", "mean"])
             w.writeheader()
             w.writerows(rows)
         try:

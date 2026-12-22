@@ -38,8 +38,8 @@ def test_sharpness_ignores_brightness():
 class FakeStage:
     """Focus curve peaked at `peak`; records every commanded dz."""
 
-    def __init__(self, peak, plan):
-        self.peak, self.plan, self.dz, self.moves = peak, plan, 0.0, []
+    def __init__(self, peak, plan, width=8.0):
+        self.peak, self.plan, self.dz, self.moves, self.width = peak, plan, 0.0, [], width
 
     def move(self, dz):
         assert self.plan.allowed(dz), f"move outside envelope: {dz}"
@@ -47,7 +47,7 @@ class FakeStage:
         self.dz = dz
 
     def measure(self, _tag):
-        return 1.0 / (1.0 + ((self.dz - self.peak) / 8.0) ** 2)
+        return 1.0 / (1.0 + ((self.dz - self.peak) / self.width) ** 2)
 
 
 @pytest.mark.parametrize("peak", [37.3, -12.6, 3.1])
@@ -142,3 +142,47 @@ def test_stage_keeps_real_homing():
     s.start()
     s.release()
     assert not any(c.startswith(("SET_KINEMATIC_POSITION", "M84")) for c in t.sent)
+
+
+class DriftingStage(FakeStage):
+    """Every measurement reads `rate` higher than the one before (light fading).
+
+    Broad focus curve (like the real one, ~4 mm depth of focus at the top).
+    """
+
+    def __init__(self, peak, plan, rate):
+        super().__init__(peak, plan, width=25.0)
+        self.rate, self.n = rate, 0
+
+    def measure(self, tag):
+        self.n += 1
+        return super().measure(tag) * (1.0 + self.rate * self.n)
+
+    def clock(self):
+        return float(self.n)
+
+
+def test_drift_correction_recovers_peak():
+    plan = SweepPlan(up_mm=40, down_mm=40)
+    st = DriftingStage(3.1, plan, rate=0.01)
+    r = run_sweep(plan, st.move, st.measure, clock=st.clock)
+    assert abs(r.best_dz_mm - 3.1) <= 0.5
+    assert any(p["stage"].startswith("ref") for p in r.samples)
+
+
+def test_uncorrected_drift_biases_upward():
+    plan = SweepPlan(up_mm=40, down_mm=40, drift_correct=False)
+    st = DriftingStage(3.1, plan, rate=0.01)
+    r = run_sweep(plan, st.move, st.measure, clock=st.clock)
+    assert r.best_dz_mm - 3.1 > 1.0
+
+
+def test_sharpness_stable_when_light_fades():
+    rng = np.random.default_rng(1)
+    star = box_blur(siemens_star(800), 3)
+    scores = []
+    for light in (1.0, 0.5, 0.25):
+        sig = star / 200.0 * 200.0 * light * 4  # electrons-ish; shot + read noise
+        frame = rng.poisson(sig) + rng.normal(0, 2.0, sig.shape) + 6.0
+        scores.append(sharpness(np.clip(frame, 0, 65535), crop=800)[0])
+    assert max(scores) / min(scores) < 1.10
