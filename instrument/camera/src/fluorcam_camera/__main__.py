@@ -124,7 +124,8 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--width-mm", type=float, required=True, help="Extent to cover along gantry X")
     m.add_argument("--height-mm", type=float, required=True, help="Extent to cover along gantry Y")
     m.add_argument("--calibration", type=Path, required=True,
-                   help="summary.json from center-target (its J_px_per_mm lays out the grid)")
+                   help="JSON with J_mosaic or J_px_per_mm to lay out the grid "
+                        "(prefer a mosaic's stitch.json; center-target's summary.json also works)")
     m.add_argument("--overlap", type=float, default=0.30, help="Minimum tile overlap (default 0.30)")
     m.add_argument("--max-envelope-mm", type=float, default=30.0,
                    help="Refuse plans reaching further than this from the start (default 30)")
@@ -483,7 +484,7 @@ def cmd_mosaic(args: argparse.Namespace) -> int:
         print("--home-xy and --goto go together: the mosaic centre must be known after homing", file=sys.stderr)
         return 2
     cal = json.loads(args.calibration.read_text())
-    J = np.array(cal["J_px_per_mm"], dtype=float)
+    J = np.array(cal.get("J_mosaic") or cal["J_px_per_mm"], dtype=float)
     frame_hw = tuple(args.frame_hw)
     tiles = plan_tiles(J, frame_hw, args.width_mm, args.height_mm, args.overlap)
     reach = max(max(abs(t["dx_mm"]), abs(t["dy_mm"])) for t in tiles) + args.backlash_mm
