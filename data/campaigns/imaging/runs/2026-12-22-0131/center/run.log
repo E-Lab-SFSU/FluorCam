@@ -1,0 +1,7 @@
+start    at ( +0.00,  +0.00) mm  star=( 1790.2,   927.8)  offset=( -137.3,  -161.7) px  mean=69.9
+cal_x    at ( +2.00,  +0.00) mm  star=( 1622.9,   932.9)  offset=( -304.6,  -156.6) px  mean=70.0
+cal_y    at ( +0.00,  +2.00) mm  star=( 1788.6,  1088.7)  offset=( -138.9,    -0.8) px  mean=69.5
+J (px/mm) = [[-83.68, -0.82], [2.55, 80.48]]  scale ~12.19 um/px
+centre1  at ( -1.66,  +2.06) mm  star=( 1926.1,  1088.4)  offset=(   -1.4,    -1.1) px  mean=68.5
+{"move_from_start_mm": [-1.661, 2.062], "final_offset_px": [-1.4, -1.1], "J_px_per_mm": [[-83.684, -0.823], [2.555, 80.484]], "scale_um_per_px": 12.187, "exposure_us": 15000000, "gain": 500}
+motors released at (-1.66, +2.06) mm from the start

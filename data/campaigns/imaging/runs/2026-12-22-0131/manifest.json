@@ -1,0 +1,203 @@
+{
+  "schema": "fluorcam.data.run.v1",
+  "campaign": "imaging",
+  "run_id": "2026-12-22-0131",
+  "created_utc": "2026-12-22T01:31:00+00:00",
+  "kind": "xy_centring_and_homing_return",
+  "git_policy": "small_text_and_metadata",
+  "camera": {
+    "model": "Uranus-M PRO",
+    "sensor": "IMX585",
+    "format": "RAW8",
+    "width": 3856,
+    "height": 2180,
+    "exposure_us": 15000000,
+    "gain": 500,
+    "exposure_source": "fixed"
+  },
+  "target": "Commonlands 36 FocusCard (printed Siemens star), face up on the build plate; ambient light after sunset",
+  "motion": {
+    "axes": "X/Y only; Z never commanded",
+    "homing": "G28 X Y (home part only)",
+    "max_accel_mm_s2": 40000,
+    "feed_mm_s": {
+      "small_moves": 10,
+      "return": 50
+    },
+    "settle_s": 1,
+    "backlash_approach_mm": 0,
+    "release": "M84 after each part"
+  },
+  "software": {
+    "package": "instrument/camera",
+    "commit": "ca2d7a5",
+    "parts": {
+      "center": {
+        "command": "tools/xy_center.py (prototype)"
+      },
+      "home": {
+        "command": "tools/xy_home_return.py (prototype)"
+      }
+    }
+  },
+  "result": {
+    "star_centre_xy_mm": [
+      220.975,
+      319.855
+    ],
+    "final_offset_px": [
+      -1.32,
+      0.42
+    ],
+    "J_px_per_mm_2mm_calibration": [
+      [
+        -83.684,
+        -0.823
+      ],
+      [
+        2.555,
+        80.484
+      ]
+    ],
+    "homing_travel_mm": [
+      134.0875,
+      40.1625
+    ],
+    "return_error_mm": [
+      7.063,
+      0.018
+    ],
+    "note": "J from 2 mm moves is short (backlash); long-baseline scale is 87.07 / 87.30 px/mm (run 2026-12-22-0258)"
+  },
+  "files": [
+    {
+      "bytes": 3367,
+      "path": "NOTES.md",
+      "role": "notes"
+    },
+    {
+      "bytes": 942,
+      "path": "center/log.json",
+      "role": "step_log"
+    },
+    {
+      "bytes": 700,
+      "path": "center/run.log",
+      "role": "console"
+    },
+    {
+      "bytes": 277,
+      "path": "center/summary.json",
+      "role": "summary"
+    },
+    {
+      "bytes": 2050,
+      "path": "center/tools/star_center.py",
+      "role": "script"
+    },
+    {
+      "bytes": 4029,
+      "path": "center/tools/xy_center.py",
+      "role": "script"
+    },
+    {
+      "bytes": 1236,
+      "path": "home/log.json",
+      "role": "step_log"
+    },
+    {
+      "bytes": 741,
+      "path": "home/run.log",
+      "role": "console"
+    },
+    {
+      "bytes": 2050,
+      "path": "home/tools/star_center.py",
+      "role": "script"
+    },
+    {
+      "bytes": 5449,
+      "path": "home/tools/xy_home_return.py",
+      "role": "script"
+    },
+    {
+      "bytes": 748097,
+      "path": "preview.png",
+      "role": "preview"
+    }
+  ],
+  "bulk": [
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/xy-center-2026-12-21/01_start.png",
+      "part": "center",
+      "bytes": 285577,
+      "sha256": "c760e7925ad86cacfb9864de73ea0cdb5a5d0ab5592be9de926cf1377b38fa47",
+      "format": "PNG, 8-bit mono, 960x543 (downscaled)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/xy-center-2026-12-21/02_cal_x.png",
+      "part": "center",
+      "bytes": 285016,
+      "sha256": "b81623ad6bce014cc8e71f944e559b04f27ca4114c420cd1c88487af7f421c22",
+      "format": "PNG, 8-bit mono, 960x543 (downscaled)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/xy-center-2026-12-21/03_cal_y.png",
+      "part": "center",
+      "bytes": 284456,
+      "sha256": "f231e3bc6f01a3b7f0b28aa3897da294e0fedd3294b0c2d562690a7eb4f7cdd5",
+      "format": "PNG, 8-bit mono, 960x543 (downscaled)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/xy-center-2026-12-21/04_centre1.png",
+      "part": "center",
+      "bytes": 284325,
+      "sha256": "0b7af1cba6b99eab6852d75a95e6d20302980a578c5354e282f5d356032e51ac",
+      "format": "PNG, 8-bit mono, 960x543 (downscaled)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/xy-center-2026-12-21/final_full.png",
+      "part": "center",
+      "bytes": 6141796,
+      "sha256": "46876635176ce782e197bee19e6602a2ef08d1c2c551417b7f7ca407df354185",
+      "format": "PNG, 8-bit mono, 3856x2180"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/xy-home-2026-12-21/01_return.png",
+      "part": "home",
+      "bytes": 272743,
+      "sha256": "cbadf5993109eaa63722cdaf5b7a4425cb3bbc50573e121907158da73572a8b9",
+      "format": "PNG, 8-bit mono, 960x543 (downscaled)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/xy-home-2026-12-21/02_centre1.png",
+      "part": "home",
+      "bytes": 274028,
+      "sha256": "ca4644b015a6eadb310fe9c7676939ab03bb16eb1b281e9f2e15a2318ff1f04d",
+      "format": "PNG, 8-bit mono, 960x543 (downscaled)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/xy-home-2026-12-21/03_centre2.png",
+      "part": "home",
+      "bytes": 274369,
+      "sha256": "9879c41ceb9854e9200dbe23e7b20bf6f4bc7cbd87338804165654f1291919fd",
+      "format": "PNG, 8-bit mono, 960x543 (downscaled)"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/xy-home-2026-12-21/final_full.png",
+      "part": "home",
+      "bytes": 6011059,
+      "sha256": "c5c46a9c8c8b4a6b042593f08b13792e21995f8f4d7ecbec12614e420462ee1c",
+      "format": "PNG, 8-bit mono, 3856x2180"
+    }
+  ]
+}
