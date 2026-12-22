@@ -129,6 +129,20 @@ def test_card_measured_in_mm(synthetic_mosaic):
     assert abs(v["long_error_mm"]) < 0.25 and abs(v["short_error_mm"]) < 0.25
 
 
+def test_second_pass_recovers_overlaps_rejected_by_a_wrong_calibration():
+    pytest.importorskip("cv2")
+    from fluorcam_camera.mosaic import stitch_tiles
+
+    tiles = plan_tiles(J_TRUE, FRAME_HW, 110, 80, overlap=0.3)
+    frames = [render((t["dx_mm"], t["dy_mm"])) for t in tiles]
+    J_short = J_TRUE * 0.95                         # backlash-shortened calibration, like 21 Dec
+    one = stitch_tiles(tiles, frames, J_short, max_correction_px=6.0, passes=1)
+    two = stitch_tiles(tiles, frames, J_short, max_correction_px=6.0, passes=2)
+    assert sum(p["used"] for p in one.pairs) < len(one.pairs)   # single pass: all over the cap here
+    assert all(p["used"] for p in two.pairs)
+    assert np.allclose(two.J_fit, J_TRUE, atol=0.03)
+
+
 def test_card_flagged_when_it_runs_off_the_mosaic():
     pytest.importorskip("cv2")
     from fluorcam_camera.mosaic import composite, measure_card, stitch_tiles

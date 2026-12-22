@@ -182,8 +182,62 @@ def stitch_tiles(
     max_correction_px: float = 120.0,
     prior_weight: float = 1e-3,
     black: float = 0.0,
+    passes: int = 2,
 ) -> StitchResult:
-    """Place the tiles: stage prior refined by the overlaps, then per-tile gains."""
+    """Place the tiles, re-predicting the overlaps from a J measured in the images.
+
+    The calibration J only has to be close enough for the overlap crops to share
+    content. On 21 December 2026 the 2 mm calibration was 5% short (backlash), and
+    a single pass rejected 8 of 20 good overlaps for exceeding ``max_correction_px``.
+    So after each pass, J is refitted from every confident overlap (response alone,
+    ignoring the correction cap) and the next pass predicts from it.
+    """
+    res = _stitch_pass(tiles, frames, J, min_response, max_correction_px, prior_weight, black)
+    for _ in range(passes - 1):
+        J_next = fit_J_from_pairs(tiles, res.pairs, min_response)
+        if J_next is None:
+            break
+        res = _stitch_pass(tiles, frames, J_next, min_response, max_correction_px, prior_weight, black)
+    return res
+
+
+def fit_J_from_pairs(
+    tiles: Sequence[Dict[str, float]], pairs: Sequence[Dict[str, float]], min_response: float,
+) -> Optional[np.ndarray]:
+    """J from overlap offsets alone: each pair measures r = -J (d_j - d_i).
+
+    Uses every pair above ``min_response`` whatever its correction, and drops
+    pairs far from the fit (more than 3x the median residual, at least 3 px).
+    Returns None when the steps don't span both axes.
+    """
+    good = [p for p in pairs if p["response"] >= min_response]
+    if len(good) < 2:
+        return None
+    d = np.array([[t["dx_mm"], t["dy_mm"]] for t in tiles], dtype=float)
+    D = np.array([d[p["j"]] - d[p["i"]] for p in good])
+    R = np.array([[p["dx_px"], p["dy_px"]] for p in good])
+    keep = np.ones(len(good), bool)
+    J = None
+    for _ in range(3):
+        if keep.sum() < 2 or np.linalg.matrix_rank(D[keep]) < 2:
+            return J
+        coef, *_ = np.linalg.lstsq(D[keep], -R[keep], rcond=None)
+        J = coef.T
+        resid = np.linalg.norm(R + D @ J.T, axis=1)
+        keep = resid <= max(3.0, 3.0 * float(np.median(resid[keep])))
+    return J
+
+
+def _stitch_pass(
+    tiles: Sequence[Dict[str, float]],
+    frames: Sequence[np.ndarray],
+    J: np.ndarray,
+    min_response: float,
+    max_correction_px: float,
+    prior_weight: float,
+    black: float,
+) -> StitchResult:
+    """One placement: stage prior refined by the overlaps, then per-tile gains."""
     J = np.asarray(J, dtype=float)
     n = len(tiles)
     d = np.array([[t["dx_mm"], t["dy_mm"]] for t in tiles], dtype=float)
