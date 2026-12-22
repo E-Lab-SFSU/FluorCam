@@ -9,8 +9,14 @@ Terms: [docs/glossary.md](../../docs/glossary.md). Host dump: [docs/spi-xi.md](.
 | File | Source on SPI-XI | Mirrored |
 |------|------------------|----------|
 | [config/printer.cfg](config/printer.cfg) | `/home/sovol/printer_data/config/printer.cfg` | 21 December 2026, read through Moonraker on the link |
+| [config/Macro.cfg](config/Macro.cfg) | `/home/sovol/printer_data/config/Macro.cfg` | 21 December 2026 (Sovol macros: `PRINT_START`, homing helpers, `_IDLE_TIMEOUT`) |
+| [config/mainsail.cfg](config/mainsail.cfg) | `/home/sovol/printer_data/config/mainsail.cfg` | 21 December 2026 (stock Mainsail client macros) |
+| [config/timelapse.cfg](config/timelapse.cfg) | `/home/sovol/printer_data/config/timelapse.cfg` | 21 December 2026 (stock Moonraker-Timelapse macros) |
+| [config/plr.cfg](config/plr.cfg) | `/home/sovol/printer_data/config/plr.cfg` | 21 December 2026 (power-loss recovery) |
+| [config/get_ip.cfg](config/get_ip.cfg) | `/home/sovol/printer_data/config/get_ip.cfg` | 21 December 2026 (shell command behind `_GET_IP`) |
+| [config/moonraker_obico_macros.cfg](config/moonraker_obico_macros.cfg) | `/home/sovol/printer_data/config/moonraker_obico_macros.cfg` | 21 December 2026 (Obico macros; no credentials in the file) |
 
-The live file on SPI-XI is authoritative. This copy is for review and history, so re-mirror after editing on the gantry. `printer.cfg` includes `mainsail.cfg`, `timelapse.cfg`, `get_ip.cfg`, `plr.cfg`, `Macro.cfg` and `moonraker_obico_macros.cfg`, which are not mirrored yet.
+The live files on SPI-XI are authoritative. These copies are for review and history, so re-mirror after editing on the gantry. They are `printer.cfg` and every file it includes, all read through Moonraker on the link. The shell commands call scripts in `/home/sovol/` on SPI-XI (`get_ip.sh`, `clear_plr.sh`, `factory_resets.sh`), which are not mirrored. Moonraker's own config (`moonraker.conf`, `moonraker-obico.cfg`) is not mirrored either: it can hold service credentials.
 
 FluorCam changes from the stock SV08 config:
 
