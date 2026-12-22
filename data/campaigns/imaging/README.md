@@ -30,6 +30,7 @@ Runs so far:
 | [2026-12-22-0049](runs/2026-12-22-0049/) | Z focus sweep on the Siemens star, ambient light | Best focus about 122 mm above the session start ([notes](runs/2026-12-22-0049/NOTES.md)) |
 | [2026-12-22-0131](runs/2026-12-22-0131/) | X/Y centring on the star and `G28 X Y` homing return (prototype scripts) | Star at X 220.975, Y 319.855; 2 mm calibration short; X lost about 7 mm at 40000 mm/s² ([notes](runs/2026-12-22-0131/NOTES.md)) |
 | [2026-12-22-0258](runs/2026-12-22-0258/) | Calibration card: two X/Y mosaics and a homed edge seek | Card 63.29 × 63.27 mm; edges in absolute XY; 87.1 / 87.3 px/mm ([notes](runs/2026-12-22-0258/NOTES.md)) |
+| [2026-12-22-2230](runs/2026-12-22-2230/) | FA 12 mm lens trial (Z sweeps, ring and hand-held frames), then refocus of the original lens | FA 12 mm never focused (iris closed, then lens-to-sensor spacing too long / too short); original lens back in focus 0.5 mm above the session start ([notes](runs/2026-12-22-2230/NOTES.md)) |
 
 Bulk media stays on instrument/lab storage; record its location in `manifest.json` (`git_policy: "metadata_only"` when applicable). Do not use Teams or OneDrive for dataflow.
 

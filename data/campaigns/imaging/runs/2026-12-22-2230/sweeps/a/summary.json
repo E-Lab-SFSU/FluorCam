@@ -1,0 +1,15 @@
+{
+  "best_dz_mm": -210.5,
+  "parabola_peak_dz_mm": -209.47380402386975,
+  "start_sharpness": 0.00042652120464481413,
+  "final_sharpness": 0.004282265901565552,
+  "at_limit": false,
+  "envelope_mm": [
+    -300.0,
+    10.0
+  ],
+  "exposure_us": 776087,
+  "gain": 210,
+  "offset": 6,
+  "format": "RAW8"
+}

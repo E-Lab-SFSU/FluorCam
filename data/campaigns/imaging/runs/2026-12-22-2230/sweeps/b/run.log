@@ -1,0 +1,42 @@
+exposure 0.7761 s, gain 210, offset 6
+acceleration 1000 -> 500 mm/s^2 for the run
+start     dz=   +0.00  sharpness=0.00430
+coarse    dz=  -10.00  sharpness=0.00406
+ref2      dz=   +0.00  sharpness=0.00439
+fine2     dz=  -10.00  sharpness=0.00413
+fine2     dz=   -8.00  sharpness=0.00418
+fine2     dz=   -6.00  sharpness=0.00428
+fine2     dz=   -4.00  sharpness=0.00437
+fine2     dz=   -2.00  sharpness=0.00443
+fine2     dz=   +0.00  sharpness=0.00437
+ref2      dz=   +0.00  sharpness=0.00435
+drift over pass: -0.8%
+ref0.5    dz=   -2.00  sharpness=0.00435
+fine0.5   dz=   -4.00  sharpness=0.00431
+fine0.5   dz=   -3.50  sharpness=0.00431
+fine0.5   dz=   -3.00  sharpness=0.00435
+fine0.5   dz=   -2.50  sharpness=0.00434
+fine0.5   dz=   -2.00  sharpness=0.00435
+fine0.5   dz=   -1.50  sharpness=0.00436
+fine0.5   dz=   -1.00  sharpness=0.00438
+fine0.5   dz=   -0.50  sharpness=0.00439
+fine0.5   dz=   +0.00  sharpness=0.00441
+ref0.5    dz=   -2.00  sharpness=0.00432
+drift over pass: -0.8%
+WARNING: best focus is on the envelope edge; the true peak may lie beyond it
+{
+  "best_dz_mm": 0.0,
+  "parabola_peak_dz_mm": null,
+  "start_sharpness": 0.004302258137613535,
+  "final_sharpness": 0.004384869243949652,
+  "at_limit": true,
+  "envelope_mm": [
+    -89.0,
+    0.0
+  ],
+  "exposure_us": 776087,
+  "gain": 210,
+  "offset": 6,
+  "format": "RAW8"
+}
+camera left at dz=+0.00 mm from the start

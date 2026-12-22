@@ -1,0 +1,72 @@
+exp=   0.1000s gain=210  p99=  9.0% mean=  2.5% sat=0.00%
+exp=   0.7761s gain=210  p99= 65.9% mean= 16.4% sat=0.00%
+exposure 0.7761 s, gain 210, offset 6
+acceleration 1000 -> 500 mm/s^2 for the run
+start     dz=   +0.00  sharpness=0.00043
+coarse    dz=  +10.00  sharpness=0.00041
+coarse    dz=  -10.00  sharpness=0.00044
+coarse    dz=  -20.00  sharpness=0.00046
+coarse    dz=  -30.00  sharpness=0.00048
+coarse    dz=  -40.00  sharpness=0.00050
+coarse    dz=  -50.00  sharpness=0.00052
+coarse    dz=  -60.00  sharpness=0.00054
+coarse    dz=  -70.00  sharpness=0.00055
+coarse    dz=  -80.00  sharpness=0.00057
+coarse    dz=  -90.00  sharpness=0.00056
+coarse    dz= -100.00  sharpness=0.00058
+coarse    dz= -110.00  sharpness=0.00058
+coarse    dz= -120.00  sharpness=0.00058
+coarse    dz= -130.00  sharpness=0.00060
+coarse    dz= -140.00  sharpness=0.00065
+coarse    dz= -150.00  sharpness=0.00071
+coarse    dz= -160.00  sharpness=0.00082
+coarse    dz= -170.00  sharpness=0.00091
+coarse    dz= -180.00  sharpness=0.00112
+coarse    dz= -190.00  sharpness=0.00172
+coarse    dz= -200.00  sharpness=0.00327
+coarse    dz= -210.00  sharpness=0.00525
+coarse    dz= -220.00  sharpness=0.00543
+coarse    dz= -230.00  sharpness=0.00380
+coarse    dz= -240.00  sharpness=0.00395
+ref2      dz= -220.00  sharpness=0.00396
+fine2     dz= -230.00  sharpness=0.00385
+fine2     dz= -228.00  sharpness=0.00391
+fine2     dz= -226.00  sharpness=0.00394
+fine2     dz= -224.00  sharpness=0.00402
+fine2     dz= -222.00  sharpness=0.00406
+fine2     dz= -220.00  sharpness=0.00407
+fine2     dz= -218.00  sharpness=0.00401
+fine2     dz= -216.00  sharpness=0.00401
+fine2     dz= -214.00  sharpness=0.00406
+fine2     dz= -212.00  sharpness=0.00415
+fine2     dz= -210.00  sharpness=0.00424
+ref2      dz= -220.00  sharpness=0.00390
+drift over pass: -1.4%
+ref0.5    dz= -210.00  sharpness=0.00405
+fine0.5   dz= -212.00  sharpness=0.00405
+fine0.5   dz= -211.50  sharpness=0.00404
+fine0.5   dz= -211.00  sharpness=0.00417
+fine0.5   dz= -210.50  sharpness=0.00428
+fine0.5   dz= -210.00  sharpness=0.00412
+fine0.5   dz= -209.50  sharpness=0.00425
+fine0.5   dz= -209.00  sharpness=0.00430
+fine0.5   dz= -208.50  sharpness=0.00432
+fine0.5   dz= -208.00  sharpness=0.00430
+ref0.5    dz= -210.00  sharpness=0.00427
+drift over pass: +5.3%
+{
+  "best_dz_mm": -210.5,
+  "parabola_peak_dz_mm": -209.47380402386975,
+  "start_sharpness": 0.00042652120464481413,
+  "final_sharpness": 0.004282265901565552,
+  "at_limit": false,
+  "envelope_mm": [
+    -300.0,
+    10.0
+  ],
+  "exposure_us": 776087,
+  "gain": 210,
+  "offset": 6,
+  "format": "RAW8"
+}
+camera left at dz=-210.50 mm from the start

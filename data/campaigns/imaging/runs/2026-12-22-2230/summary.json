@@ -1,0 +1,22 @@
+{
+  "fa12_lens": {
+    "in_focus": false,
+    "reason": "iris fully closed for sweeps a-c; with the iris open, the lens-to-sensor spacing was too long with the extender and too short without it",
+    "lens_to_card_range_tested_mm": "about 30 (hand-held) to 370"
+  },
+  "original_lens": {
+    "best_dz_mm": 121.5,
+    "parabola_peak_dz_mm": 121.5,
+    "height_above_session_start_mm": 0.5,
+    "exposure_us": 939474,
+    "gain": 210,
+    "format": "RAW8",
+    "raw_score_plateau_dz_mm": [
+      119.5,
+      121.5
+    ],
+    "final_sharpness": 0.0279,
+    "note": "The last reference frame scored 25% low (likely vibration), which skewed the drift correction; raw scores are flat from +119.5 to +121.5 mm"
+  },
+  "z_reference": "none (gantry has no Z stop; heights from a running total of commanded moves since the session start)"
+}

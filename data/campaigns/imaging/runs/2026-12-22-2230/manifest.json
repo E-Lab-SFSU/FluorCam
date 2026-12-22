@@ -1,0 +1,350 @@
+{
+  "schema": "fluorcam.data.run.v1",
+  "campaign": "imaging",
+  "run_id": "2026-12-22-2230",
+  "created_utc": "2026-12-22T22:30:00+00:00",
+  "kind": "lens_trial_and_focus_sweep",
+  "git_policy": "small_text_and_metadata",
+  "camera": {
+    "model": "Uranus-M PRO",
+    "sensor": "IMX585",
+    "format": "RAW8",
+    "width": 3856,
+    "height": 2180,
+    "gain": 210,
+    "offset": 6,
+    "exposure_source": "auto-expose per sweep; fixed for single frames and Z steps"
+  },
+  "lenses": {
+    "trial": "FA 12 mm 1.2-inch (iris closed for sweeps a-c; with, then without, an extender)",
+    "final": "original lens (as in 2026-12-22-0049)"
+  },
+  "target": "Commonlands 36 FocusCard (printed Siemens star), face up on the build plate; ambient afternoon light",
+  "motion": {
+    "axes": "Z only; X/Y never commanded",
+    "homing": "none (no Z stop); SET_KINEMATIC_POSITION per part, M84 at the end",
+    "feed_mm_s": 5,
+    "accel_mm_s2": 500,
+    "clearance": "mount-to-bed about 300 mm at the session start (100 mm at -200 mm, operator measurement)"
+  },
+  "software": {
+    "package": "instrument/camera",
+    "commit": "7e59789",
+    "parts": {
+      "a": "focus-sweep --up-mm 10 --down-mm 300",
+      "b": "focus-sweep --up-mm 0 --down-mm 89 --exposure-us 776087 --gain 210",
+      "c": "focus-sweep --up-mm 20 --down-mm 20",
+      "d": "focus-sweep --up-mm 30 --down-mm 90",
+      "e": "focus-sweep --up-mm 150 --down-mm 20",
+      "f": "focus-sweep --up-mm 160 --down-mm 10",
+      "zsteps": "zsteps/zsteps.py",
+      "frames": "grab-mean (fixed exposure, or --auto for hand-held frames)"
+    }
+  },
+  "result": {
+    "fa12_lens": {
+      "in_focus": false,
+      "reason": "iris fully closed for sweeps a-c; with the iris open, the lens-to-sensor spacing was too long with the extender and too short without it",
+      "lens_to_card_range_tested_mm": "about 30 (hand-held) to 370"
+    },
+    "original_lens": {
+      "best_dz_mm": 121.5,
+      "parabola_peak_dz_mm": 121.5,
+      "height_above_session_start_mm": 0.5,
+      "exposure_us": 939474,
+      "gain": 210,
+      "format": "RAW8",
+      "raw_score_plateau_dz_mm": [
+        119.5,
+        121.5
+      ],
+      "final_sharpness": 0.0279,
+      "note": "The last reference frame scored 25% low (likely vibration), which skewed the drift correction; raw scores are flat from +119.5 to +121.5 mm"
+    },
+    "z_reference": "none (gantry has no Z stop; heights from a running total of commanded moves since the session start)"
+  },
+  "files": [
+    {
+      "bytes": 6004,
+      "path": "NOTES.md",
+      "role": "notes"
+    },
+    {
+      "bytes": 566157,
+      "path": "preview-fa12.png",
+      "role": "preview"
+    },
+    {
+      "bytes": 762210,
+      "path": "preview.png",
+      "role": "preview"
+    },
+    {
+      "bytes": 832,
+      "path": "summary.json",
+      "role": "summary"
+    },
+    {
+      "bytes": 3881,
+      "path": "sweeps/a/log.csv",
+      "role": "sweep_log"
+    },
+    {
+      "bytes": 2640,
+      "path": "sweeps/a/run.log",
+      "role": "sweep_console"
+    },
+    {
+      "bytes": 302,
+      "path": "sweeps/a/summary.json",
+      "role": "sweep_summary"
+    },
+    {
+      "bytes": 1634,
+      "path": "sweeps/b/log.csv",
+      "role": "sweep_log"
+    },
+    {
+      "bytes": 1387,
+      "path": "sweeps/b/run.log",
+      "role": "sweep_console"
+    },
+    {
+      "bytes": 279,
+      "path": "sweeps/b/summary.json",
+      "role": "sweep_summary"
+    },
+    {
+      "bytes": 2155,
+      "path": "sweeps/c/log.csv",
+      "role": "sweep_log"
+    },
+    {
+      "bytes": 1734,
+      "path": "sweeps/c/run.log",
+      "role": "sweep_console"
+    },
+    {
+      "bytes": 298,
+      "path": "sweeps/c/summary.json",
+      "role": "sweep_summary"
+    },
+    {
+      "bytes": 2080,
+      "path": "sweeps/d/log.csv",
+      "role": "sweep_log"
+    },
+    {
+      "bytes": 1787,
+      "path": "sweeps/d/run.log",
+      "role": "sweep_console"
+    },
+    {
+      "bytes": 298,
+      "path": "sweeps/d/summary.json",
+      "role": "sweep_summary"
+    },
+    {
+      "bytes": 2232,
+      "path": "sweeps/e/log.csv",
+      "role": "sweep_log"
+    },
+    {
+      "bytes": 1829,
+      "path": "sweeps/e/run.log",
+      "role": "sweep_console"
+    },
+    {
+      "bytes": 295,
+      "path": "sweeps/e/summary.json",
+      "role": "sweep_summary"
+    },
+    {
+      "bytes": 3055,
+      "path": "sweeps/f/log.csv",
+      "role": "sweep_log"
+    },
+    {
+      "bytes": 2266,
+      "path": "sweeps/f/run.log",
+      "role": "sweep_console"
+    },
+    {
+      "bytes": 296,
+      "path": "sweeps/f/summary.json",
+      "role": "sweep_summary"
+    },
+    {
+      "bytes": 468,
+      "path": "zsteps/steps.json",
+      "role": "zsteps_log"
+    },
+    {
+      "bytes": 1406,
+      "path": "zsteps/zsteps.py",
+      "role": "script"
+    }
+  ],
+  "bulk": [
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/focus-sweep-2026-12-22-fa12/final_full.png",
+      "bytes": 3966096,
+      "sha256": "ba20e1cafd5187689d82dac155c1edb2cd8e1462e3a2a0a325a83c2fc56b026e",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "sweep a"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/focus-sweep-2026-12-22-fa12-b/final_full.png",
+      "bytes": 4005213,
+      "sha256": "1aa6bd33b514b31db0e6b3c0e2e661ad0cd0d40e6cdb45d858d4d5d07b7edaba",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "sweep b"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/focus-sweep-2026-12-22-fa12-c/final_full.png",
+      "bytes": 3986170,
+      "sha256": "1f73d04a0397fefb14a43e64648b6766e67f3b0a9c1d7f9b2c95fc41c88dc141",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "sweep c"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/focus-sweep-2026-12-22-fa12-d/final_full.png",
+      "bytes": 4237735,
+      "sha256": "7c75d726d1a2b4da433e42715d7e40a1b2611163a25743ca5af230b422e61f8c",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "sweep d"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/focus-sweep-2026-12-22-fa12-e/final_full.png",
+      "bytes": 3938633,
+      "sha256": "2c3c7ec9327ea0d3f437a5d65a4dc9a6bc6577945dbeefad5942845cc6825ef2",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "sweep e"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/focus-sweep-2026-12-22-orig/final_full.png",
+      "bytes": 4306961,
+      "sha256": "bf7041833d47afd6f9b14888e4ea4521c23261ded99012de57c6d2ac124c6d36",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "sweep f"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-zsteps-2026-12-22/dz+000.png",
+      "bytes": 3951076,
+      "sha256": "abf50a1bf690aa757fc681f0b7d1dbc99c6d0f3e0dddf9f58761f84cda06e82a",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "zsteps"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-zsteps-2026-12-22/dz+030.png",
+      "bytes": 3911636,
+      "sha256": "dd43fbb9ee0eee4b908e199721f6db10802f82b59c0cd471a102180c4ad41aac",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "zsteps"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-zsteps-2026-12-22/dz+060.png",
+      "bytes": 3825769,
+      "sha256": "07c944047226e28c50942969dafdaa4ca7544c6c20838ec9c6dab453545cc20d",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "zsteps"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-zsteps-2026-12-22/dz+090.png",
+      "bytes": 3748031,
+      "sha256": "993f48c06b265e512750c5917b82ea16eb02a63a622e737c76a7989a737ab961",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "zsteps"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-zsteps-2026-12-22/dz+120.png",
+      "bytes": 3705314,
+      "sha256": "1192855cc6f5b7da10ab94fca9c2bc90c408349909817627baedd16ce3f4fe7e",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "zsteps"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-cw-2026-12-22.png",
+      "bytes": 4251472,
+      "sha256": "f57d7c82e3300c373354fe00ee37771a9470d65292bfaf11f9c8278ed06a4eca",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "frames"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-hand-15mm.png",
+      "bytes": 4245853,
+      "sha256": "67b5c76a65de281124ce06ecdd7d7f4597c0c24681f59bce53e72538c9295007",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "frames"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-hand-30mm.png",
+      "bytes": 4673870,
+      "sha256": "f4958530f9ec5d5a12daf1714edf4d6617f96397c6473029c2fb16299cee7e3f",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "frames"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-hand-open-30mm.png",
+      "bytes": 4628611,
+      "sha256": "deabb9af61753dfaae01ebbfec2975d94f370e6f2f4d11028a3141d0b47fb8d2",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "frames"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-noext-cw-end.png",
+      "bytes": 4494102,
+      "sha256": "10cd1b746f097e7a0600368e58ecb67cc45e244e629f99fd04d14b83716a39d2",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "frames"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-ring-00.png",
+      "bytes": 4784116,
+      "sha256": "6da2ad3a253acb5625c9837b60b27a73075cf6125abc5e7115f96c6839974d68",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "frames"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-ring-01-cw.png",
+      "bytes": 4500823,
+      "sha256": "7ef52407441d05090a95efc8d74abddfb0a7c099f9164c46fbb10c644b2059a9",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "frames"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-ring-02-cw.png",
+      "bytes": 4824260,
+      "sha256": "acfe50ec8d65c65cb4e2c8d217c891f6b56025670a32d6e05bbe65d636c05cda",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "frames"
+    },
+    {
+      "host": "robocam",
+      "path": "~/fluorcam-data/live/fa12-ring-03-ccw-end.png",
+      "bytes": 4797958,
+      "sha256": "8c5b8c60135fd0cec9f8f2f9c882484e20772e1db8ce9731a6ab4c9fcf726aa0",
+      "format": "PNG, 8-bit mono, 3856x2180",
+      "part": "frames"
+    }
+  ]
+}

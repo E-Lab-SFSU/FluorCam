@@ -1,0 +1,52 @@
+exp=   0.1000s gain=210  p99=100.0% mean= 72.9% sat=50.40%
+exp=   0.0063s gain=210  p99= 19.6% mean=  9.2% sat=0.00%
+exp=   0.0223s gain=210  p99= 68.6% mean= 31.7% sat=0.00%
+exposure 0.0223 s, gain 210, offset 6
+acceleration 1000 -> 500 mm/s^2 for the run
+start     dz=   +0.00  sharpness=0.00224
+coarse    dz=  +10.00  sharpness=0.00251
+coarse    dz=  -10.00  sharpness=0.00216
+coarse    dz=  +20.00  sharpness=0.00130
+coarse    dz=  +30.00  sharpness=0.00079
+ref2      dz=  +10.00  sharpness=0.00237
+fine2     dz=   +0.00  sharpness=0.00218
+fine2     dz=   +2.00  sharpness=0.00221
+fine2     dz=   +4.00  sharpness=0.00229
+fine2     dz=   +6.00  sharpness=0.00236
+fine2     dz=   +8.00  sharpness=0.00241
+fine2     dz=  +10.00  sharpness=0.00245
+fine2     dz=  +12.00  sharpness=0.00231
+fine2     dz=  +14.00  sharpness=0.00194
+fine2     dz=  +16.00  sharpness=0.00163
+fine2     dz=  +18.00  sharpness=0.00143
+fine2     dz=  +20.00  sharpness=0.00128
+ref2      dz=  +10.00  sharpness=0.00246
+drift over pass: +3.8%
+ref0.5    dz=  +10.00  sharpness=0.00252
+fine0.5   dz=   +8.00  sharpness=0.00254
+fine0.5   dz=   +8.50  sharpness=0.00257
+fine0.5   dz=   +9.00  sharpness=0.00258
+fine0.5   dz=   +9.50  sharpness=0.00256
+fine0.5   dz=  +10.00  sharpness=0.00252
+fine0.5   dz=  +10.50  sharpness=0.00246
+fine0.5   dz=  +11.00  sharpness=0.00238
+fine0.5   dz=  +11.50  sharpness=0.00231
+fine0.5   dz=  +12.00  sharpness=0.00220
+ref0.5    dz=  +10.00  sharpness=0.00241
+drift over pass: -4.2%
+{
+  "best_dz_mm": 9.0,
+  "parabola_peak_dz_mm": 9.063927039463215,
+  "start_sharpness": 0.002242554211989045,
+  "final_sharpness": 0.0024378267116844654,
+  "at_limit": false,
+  "envelope_mm": [
+    -20.0,
+    150.0
+  ],
+  "exposure_us": 22312,
+  "gain": 210,
+  "offset": 6,
+  "format": "RAW8"
+}
+camera left at dz=+9.00 mm from the start
