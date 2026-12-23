@@ -100,6 +100,8 @@ Our code:
 
 ## Open questions
 
+The lens comes first, because it sets the room left for lights: [lens-options.md](lens-options.md).
+
 1. Which wavelengths and positions make up the first banks?
 2. Which movement comes first: height, reflector tilt or rotation?
 3. Where does the Z limit switch mount, and what does it touch?

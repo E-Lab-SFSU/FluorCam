@@ -4,7 +4,7 @@
 
 | File | Role |
 |------|------|
-| `camera_mount.py` | CadQuery model. Edit the dimensions at the top; it checks the part, then writes the files below |
+| `camera_mount.py` | CadQuery model. Needs Python 3.12 with `cadquery`. Edit the dimensions at the top; it checks the part, then writes the files below |
 | `camera-mount.step` / `.stl` | The part |
 
 ## Dimensions
@@ -20,6 +20,10 @@
 | Centre hole | 48 mm. The tilt plate's is about 41 mm and threaded M42; this one is wider so an adapter up to 48 mm can reach the camera's own thread | Design choice |
 
 The tilt plate also has a second ring of holes, on a circle of about 62 mm. The camera drawing doesn't show it, so it isn't in this part.
+
+## Lens
+
+This mount needs a shorter lens than the current 75 mm, which would run out of Z height: [lens options](../../../docs/lens-options.md).
 
 ## Filter wheel
 
