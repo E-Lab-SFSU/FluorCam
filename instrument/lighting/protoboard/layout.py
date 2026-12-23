@@ -64,8 +64,8 @@ for k, colour in enumerate(("blue", "lime", "green", "red-orange"), 1):
     text(x0 + 4, 11.95, f"Q{k} 2N3906")
     body(f"R{2*k}", x0 + 4.6, 14.6, x0 + 7.4, 15.4, "#ffe0b2")
     pin(x0 + 4, 15); pin(x0 + 8, 15); text(x0 + 6, 16.2, f"R{2*k} 4.7k")
-    body(f"R{2*k-1}", x0 + 1.6, 16.6, x0 + 4.4, 17.4, "#ffe0b2")
-    pin(x0 + 1, 17); pin(x0 + 5, 17); text(x0 + 3, 18.3, f"R{2*k-1} 330")
+    body(f"R{2*k-1}", x0 + 1.6, 17.6, x0 + 4.4, 18.4, "#ffe0b2")
+    pin(x0 + 1, 18); pin(x0 + 5, 18); text(x0 + 6.8, 18.2, f"R{2*k-1} 330")
 
 # 24 V: top right
 body("F1", 50.8, .8, 53.2, 9.2, "#fff9c4"); pin(52, 1); pin(52, 9)

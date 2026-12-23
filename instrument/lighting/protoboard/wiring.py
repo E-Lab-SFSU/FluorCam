@@ -27,7 +27,7 @@ for k in range(1, 5):
     row(f"U{2*k+1}", x0 + 1, 16, (1, 2)); row(f"U{2*k+1}", x0 + 2, 13, (3, 4), dx=-1)
     row(f"Q{k}", x0 + 3, 13, (3, 2, 1))
     row(f"R{2*k}", x0 + 4, 15, (1, 2), dx=4)
-    row(f"R{2*k-1}", x0 + 5, 17, (1, 2), dx=-4)
+    row(f"R{2*k-1}", x0 + 5, 18, (1, 2), dx=-4)
 row("F1", 52, 9, (1, 2), dx=0, dy=-8)
 row("C1", 43, 7, (1, 2), dx=2)
 row("U1", 43, 11, (1, 2), dx=3); row("U1", 43, 17, (3, 4), dx=3)
@@ -64,6 +64,9 @@ BUS = {
             + [[(10 * k + 5, 8), (10 * k + 5, 10)] for k in range(4)],
     "GND": [[(2, 11), (40, 11), (40, 12), (46, 12), (46, 11)]]
            + [[(10 * k + 7, 11), (10 * k + 7, 10)] for k in range(4)]
+           # straight along row 17 for the optocouplers, with a tap up to each
+           + [[(2, 17), (40, 17), (40, 12)]]
+           + [[(10 * k + 2, 17), (10 * k + 2, 16)] for k in range(4)]
            # down column 46, then below the bottom headers, with a short tap up to each ground pin
            + [[(46, 11), (46, 32), (8, 32)]]
            + [[(x, 32), (x, 31)] for x in (45, 34, 25, 8)],
