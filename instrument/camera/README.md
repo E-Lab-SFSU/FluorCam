@@ -113,6 +113,10 @@ The output directory holds `log.csv` (raw and drift-corrected scores, mean brigh
 
 On 21 December 2026, the Siemens star came into focus about 118 mm above the camera's starting height, with roughly 4 mm of depth of focus. Without a Z reference, that height can't be repeated yet.
 
+## Clearance at the front of the printer
+
+With the current camera mount, the camera may hit the printer frame at the front (low Y) when Z is near its maximum. This isn't a problem at normal testing heights. The commands can't check for it, because Z is never homed and its height isn't known. When Z is near the top, keep the camera away from the front, and don't run a full-bed card search: by default it sweeps to about Y 3.
+
 ## Centre the target (X/Y on the gantry)
 
 `center-target` moves the gantry in X/Y until the Siemens star sits in the middle of the frame:

@@ -1,4 +1,4 @@
-"""CLI: python -m fluorcam_camera grab-mean | auto-expose | focus-sweep | center-target | mosaic | stitch | read-qr | seek-edges"""
+"""CLI: python -m fluorcam_camera grab-mean | auto-expose | focus-sweep | center-target | mosaic | stitch | read-qr | seek-edges | find-card"""
 
 from __future__ import annotations
 
@@ -192,6 +192,44 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--out", type=Path, required=True, help="Output directory (frames, summary.json)")
     add_exposure_args(e, "Exposure is chosen once, before any move, and held for every frame.")
 
+    fc = sub.add_parser(
+        "find-card",
+        help="Home X/Y, search the whole bed for the card, report its centre in absolute XY (never Z)",
+        description=(
+            "Homes with exactly 'G28 X Y' (acceleration capped), then takes one frame at each point of a "
+            "grid over the reachable bed (minus --margin-mm), spaced so the card always lands in some "
+            "frame. Bright cells on a 1 mm bed map give the card's centre; a local grid around it refines "
+            "that. With --center, it then centres on the star from there. Restores acceleration and sends "
+            "M84. Requires the nozzle heater target to be 0."
+        ),
+    )
+    fc.add_argument("--calibration", type=Path, required=True,
+                    help="JSON with J_px_per_mm or J_mosaic (prefer a mosaic's stitch.json)")
+    fc.add_argument("--step-x-mm", type=float, default=80.0, help="Coarse grid step in X (default 80)")
+    fc.add_argument("--step-y-mm", type=float, default=60.0, help="Coarse grid step in Y (default 60)")
+    fc.add_argument("--margin-mm", type=float, default=3.0, help="Stay this far inside the XY range (default 3)")
+    fc.add_argument("--contrast", type=float, default=3.0,
+                    help="Card pixels are this many bed levels above black (default 3)")
+    fc.add_argument("--card-mm", type=float, default=63.3,
+                    help="Card size (longer side) to size the refine grid (default 63.3, the FocusCard)")
+    fc.add_argument("--no-refine", action="store_true", help="Skip the local grid around the first estimate")
+    fc.add_argument("--center", type=int, nargs="?", const=1, default=0, metavar="N",
+                    help="Then centre on the star of card N (1 = largest; default 1 when given without N)")
+    fc.add_argument("--max-step-mm", type=float, default=10.0,
+                    help="With --center: refuse single corrections larger than this (default 10)")
+    fc.add_argument("--feed-mm-s", type=float, default=30.0, help="XY speed (default 30)")
+    fc.add_argument("--travel-feed-mm-s", type=float, default=30.0, help="XY speed after homing (default 30)")
+    fc.add_argument("--accel", type=float, default=500.0,
+                    help="Acceleration cap in mm/s^2, homing included; restored at the end (default 500)")
+    fc.add_argument("--settle-s", type=float, default=1.5, help="Dwell after each move (default 1.5)")
+    fc.add_argument("--exposure-us", type=int, default=None, help="Fixed exposure; omit to auto-expose first")
+    fc.add_argument("--gain", type=int, default=None, help="Fixed gain (default 210 with --exposure-us)")
+    fc.add_argument("--index", type=int, default=0, help="Camera index (default 0)")
+    fc.add_argument("--lib", type=str, default=None, help="Path to libPlayerOneCamera.so (or PLAYERONE_SDK_LIB)")
+    fc.add_argument("--moonraker", type=str, default=None, help="Moonraker URL (default gantry on the link)")
+    fc.add_argument("--out", type=Path, required=True, help="Output directory (previews, map.png, summary.json)")
+    add_exposure_args(fc, "Exposure is chosen once, before any move, and held for every frame.")
+
     q = sub.add_parser("read-qr", help="Decode QR codes from image files or a live frame (needs OpenCV)")
     q.add_argument("--image", type=Path, nargs="+", default=None,
                    help="Image files (e.g. a phone photo of the card back); omit to grab a live frame")
@@ -376,7 +414,8 @@ def cmd_focus_sweep(args: argparse.Namespace) -> int:
             w = csv.DictWriter(fh, fieldnames=["stage", "dz_mm", "sharpness", "corrected", "mean"])
             w.writeheader()
             w.writerows(rows)
-        code = code or restore_accel(accel)
+        rc = restore_accel(accel)          # always: even after a failure or "not found"
+        code = code or rc
         try:
             stage.release()
         except Exception as exc:  # noqa: BLE001
@@ -459,7 +498,8 @@ def cmd_center_target(args: argparse.Namespace) -> int:
     finally:
         if result is not None:
             (out / "log.json").write_text(json.dumps(result.samples, indent=2) + "\n")
-        code = code or restore_accel(accel)
+        rc = restore_accel(accel)          # always: even after a failure or "not found"
+        code = code or rc
         try:
             stage.release()
             print("motors released (M84)", flush=True)
@@ -543,7 +583,8 @@ def cmd_mosaic(args: argparse.Namespace) -> int:
             "complete": len(records) == len(tiles), "tiles": records,
         }
         (out / "tiles.json").write_text(json.dumps(meta, indent=2) + "\n")
-        code = code or restore_accel(accel)
+        rc = restore_accel(accel)          # always: even after a failure or "not found"
+        code = code or rc
         try:
             stage.release()
             print("motors released (M84)", flush=True)
@@ -739,7 +780,105 @@ def cmd_seek_edges(args: argparse.Namespace) -> int:
         code = 1
     finally:
         (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-        code = code or restore_accel(accel)
+        rc = restore_accel(accel)          # always: even after a failure or "not found"
+        code = code or rc
+        try:
+            stage.release()
+            print("motors released (M84)", flush=True)
+        except Exception as exc:  # noqa: BLE001
+            print(f"M84 failed: {exc}", file=sys.stderr)
+            code = code or 1
+    return code
+
+
+def cmd_find_card(args: argparse.Namespace) -> int:
+    import numpy as np
+    from PIL import Image
+
+    from fluorcam_camera.grab import grab_frame
+    from fluorcam_camera.search import SearchPlan, run_search
+    from fluorcam_camera.stage import DEFAULT_MOONRAKER, AccelLimit, MoonrakerHttp, XYStage
+    from fluorcam_camera.target import CenteringPlan, frame_offset, run_centering
+
+    cal = json.loads(args.calibration.read_text())
+    J = np.array(cal.get("J_mosaic") or cal["J_px_per_mm"], dtype=float)
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    t = MoonrakerHttp(args.moonraker or DEFAULT_MOONRAKER)
+    # Envelope is wide: absolute range checks (homed) are what bound the moves here.
+    stage = XYStage(t, envelope_mm=500.0, feed_mm_s=args.feed_mm_s,
+                    travel_feed_mm_s=args.travel_feed_mm_s, settle_s=args.settle_s)
+    plan = SearchPlan(x_range=stage.x_range, y_range=stage.y_range, margin_mm=args.margin_mm,
+                      step_x_mm=args.step_x_mm, step_y_mm=args.step_y_mm, contrast=args.contrast,
+                      refine=not args.no_refine, card_mm=args.card_mm)
+    accel = AccelLimit(t, args.accel)
+    exp = {}
+    summary: dict = {}
+
+    def log(msg: str) -> None:
+        print(msg, flush=True)
+
+    def goto(x: float, y: float) -> None:
+        stage.move(x - stage.center[0], y - stage.center[1])
+
+    def grab(tag: str):
+        r = grab_frame(index=args.index, exposure_us=exp["exposure_us"], gain=exp["gain"],
+                       offset=exp["offset"], raw16=args.raw16, lib_path=args.lib)
+        p = Image.fromarray(to8(r.frame))
+        p.thumbnail((480, 480))
+        p.save(out / f"{tag}.png")
+        return r.frame
+
+    code = 0
+    try:
+        exp.update(resolve_exposure(args, log))
+        apply_accel(accel, log)                    # before homing: G28 X Y uses it too
+        stage.start(home=True)
+        log(f"homed X/Y; homing travel ({stage.homing_travel_mm[0]:+.3f}, {stage.homing_travel_mm[1]:+.3f}) mm")
+        res = run_search(plan, goto, grab, J, log=log)
+        summary = {
+            "found": res.found,
+            "cards": [{"center_xy": [round(v, 2) for v in r.center_xy],
+                       "bbox_xy": [round(v, 1) for v in r.bbox_xy],
+                       "bbox_size_mm": [round(v, 1) for v in r.size_mm],
+                       "area_mm2": round(r.area_mm2)} for r in res.regions],
+            "levels": {"black": round(res.black_level, 2), "bed": round(res.bed_level, 2),
+                       "threshold": round(res.threshold, 2)},
+            "homing_travel_mm": [round(v, 3) for v in stage.homing_travel_mm],
+            "J_px_per_mm": J.round(4).tolist(),
+            "frames": res.frames,
+            **exp, "format": "RAW16" if args.raw16 else "RAW8",
+        }
+        img = np.where(res.map_card, 255, np.where(res.map_seen, 90, 0)).astype(np.uint8)
+        Image.fromarray(img[::-1]).save(out / "map.png")   # +Y up, 1 px per cell
+        if not res.found:
+            log("no card found on the reachable bed")
+            code = 3
+        elif args.center:
+            if args.center > len(res.regions):
+                raise RuntimeError(f"--center {args.center}: only {len(res.regions)} card(s) found")
+            cx, cy = res.regions[args.center - 1].center_xy
+            goto(cx, cy)
+            base = np.array(stage.offset)
+            cres = run_centering(CenteringPlan(max_step_mm=args.max_step_mm),
+                                 lambda dx, dy: stage.move(float(base[0] + dx), float(base[1] + dy)),
+                                 lambda tag: frame_offset(grab(f"centre_{tag}")), J=J, log=log)
+            star = np.array([cx, cy]) + np.array(cres.position_mm)
+            summary["centered_card"] = args.center
+            summary["star_center_xy"] = star.round(3).tolist()
+            summary["star_converged"] = cres.converged
+            log(f"star centre at X={star[0]:.3f} Y={star[1]:.3f}")
+        print(json.dumps({k: v for k, v in summary.items() if k != "frames"}, indent=2))
+    except SdkMissingError as exc:
+        print(str(exc), file=sys.stderr)
+        code = 2
+    except Exception as exc:  # noqa: BLE001 - always fall through to release
+        print(f"find-card aborted: {exc}", file=sys.stderr)
+        code = 1
+    finally:
+        (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+        rc = restore_accel(accel)          # always: even after a failure or "not found"
+        code = code or rc
         try:
             stage.release()
             print("motors released (M84)", flush=True)
@@ -852,6 +991,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return cmd_read_qr(args)
     if args.cmd == "seek-edges":
         return cmd_seek_edges(args)
+    if args.cmd == "find-card":
+        return cmd_find_card(args)
     return 1
 
 
