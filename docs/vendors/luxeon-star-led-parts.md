@@ -18,8 +18,8 @@ Blue LEDs and constant-current drivers on hand for the GFP **lighting** (excitat
 
 | Part | Qty | What it is |
 |------|-----|------------|
-| Luxeon Star SW-12-B4 | 3 | One LUXEON Rebel LXML-PB01-0040 blue LED on a SABER2 25 mm square aluminium base, 24 AWG IDC leads, no optic |
-| LEDdynamics LuxDrive 3021-D-E-700 BuckPuck | 4 | 700 mA constant-current buck LED driver, externally dimmable, 7-pin SIP (VIN+, VIN−, REF, CTL, LED+, LED−) |
+| Luxeon Star SW-12-B4 | 3 | One LUXEON Rebel LXML-PB01-0040 blue LED on a SABER2 25 mm square aluminium base, 24 AWG IDC leads. The packing slip lists a Fraen 9° optic (FLP-N4-RE-HRF) with each. |
+| LEDdynamics LuxDrive 3021-D-E-700 BuckPuck | 7 | 700 mA constant-current buck LED driver, externally dimmable, 7-pin SIP (VIN+, VIN−, REF, CTL, LED+, LED−) |
 
 ## Key facts: SW-12-B4 (LXML-PB01-0040)
 
@@ -29,7 +29,7 @@ Blue LEDs and constant-current drivers on hand for the GFP **lighting** (excitat
 | Forward voltage at 350 mA | 2.55 / 2.95 / 3.51 V (min / typ / max); higher at 700 mA |
 | Current | 350 mA test current; 1000 mA max DC |
 | Light output | 41 lm at 350 mA, 66 lm at 700 mA (vendor page) |
-| Beam angle | 125° (no optic) |
+| Beam angle | 125° bare; 9° nominal with the Fraen optic |
 | Thermal resistance | 10 °C/W junction to solder pad; 0.39 °C/W through the Pillar base |
 | Temperature limits | Junction 150 °C; board below 120 °C for maximum life |
 | Mounting | Thermal tape or thermal adhesive onto a finned heat sink. Mechanical fasteners not recommended. |

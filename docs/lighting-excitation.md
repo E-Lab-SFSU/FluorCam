@@ -1,6 +1,6 @@
 # GFP excitation lighting: wiring and heat-sink plan
 
-Plan for the blue LEDs and drivers on hand. **Not built or tested yet.** Part facts and datasheet links: [vendors/luxeon-star-led-parts.md](vendors/luxeon-star-led-parts.md). Wavelength targets: [lighting-control-options.md](lighting-control-options.md#gfp-wavelength-targets). Terms: [glossary.md](glossary.md).
+Plan for the blue LEDs and drivers on hand. **Not built or tested yet.** The controller is being redesigned around a Pico: see [lighting-controller.md](lighting-controller.md). The driver circuit and heat-sink notes here still apply. Part facts and datasheet links: [vendors/luxeon-star-led-parts.md](vendors/luxeon-star-led-parts.md). Wavelength targets: [lighting-control-options.md](lighting-control-options.md#gfp-wavelength-targets). Terms: [glossary.md](glossary.md).
 
 ## Compatibility
 
