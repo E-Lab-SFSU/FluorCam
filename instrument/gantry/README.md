@@ -24,6 +24,7 @@ FluorCam changes from the stock SV08 config:
 |---------|--------|-----|
 | `[extruder]` | `max_temp: 50` (was 305), `min_extrude_temp: 50` (was 150) | Nozzle heater lockout: the print head is detached on the bench but still wired. The pre-change file is on SPI-XI as `printer-2026-12-21-pre-lockout.cfg`. |
 | `[extruder]` | `min_temp: -273.15` (was 5), 22 December 2026 | The nozzle heater and thermistor were removed. The open sensor input reads a noisy −60 to −90 °C, which shut Klipper down ("ADC out of range"); −100 still left it about a count from tripping. Absolute zero turns off the low-temperature check for the nozzle only. **Restore 5 if a thermistor is refitted.** A 100 kΩ resistor across the thermistor input (reads about 27 °C) would allow 5 again. The pre-change file is on SPI-XI as `printer-2026-12-22-pre-mintemp.cfg`. |
+| `[output_pin excitation_led]` | New: `extra_mcu:PB0`, on/off, off at start and on shutdown | Switches the 24 V input of the BuckPuck driving one GFP excitation LED, from the toolhead board's FAN3 connector (unused by the stock config). `SET_PIN PIN=excitation_led VALUE=1` / `VALUE=0`. Wiring: [docs/lighting-excitation.md](../../docs/lighting-excitation.md). |
 
 There is no Z stop yet: `stepper_z` homes on the removed print head's probe (`probe:z_virtual_endstop`). **Never home Z.** Focus moves use `focus-sweep` in [`../camera/`](../camera/).
 
