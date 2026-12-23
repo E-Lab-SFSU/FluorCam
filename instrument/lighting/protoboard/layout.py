@@ -2,7 +2,7 @@
 from pathlib import Path
 
 P = 2.54                       # grid pitch, mm
-COLS, ROWS = 54, 37
+COLS, ROWS = 54, 33
 S, M = 20, 50                  # px per pitch, margin
 HERE = Path(__file__).parent
 out, boxes = [], {}
@@ -29,9 +29,16 @@ def header(ref, label, x, y, n, vertical=False, skip=(), fill="#cfd8dc"):
     if vertical: text(x + 1, y + (n - 1) / 2 + .2, f"{ref} {label}", anchor="start")
     else:        text(x + (n - 1) / 2, y - .8, f"{ref} {label}")
 
-# LED banks
+def left_header(ref, label, x, y, n, fill="#cfd8dc"):
+    """Vertical header on the right edge, labelled on its left."""
+    body(ref, x - .5, y - .5, x + .5, y + n - .5, fill)
+    for i in range(n):
+        pin(x, y + i, "#d32f2f" if i == 0 else "#b8860b")
+    if label: text(x - .8, y + (n - 1) / 2 + .2, f"{ref} {label}", anchor="end")
+
+# LED banks, left to right
 for k, colour in enumerate(("blue", "lime", "green", "red-orange"), 1):
-    x0 = 13 + 10 * (k - 1)
+    x0 = 10 * (k - 1)
     header(f"J1{k}", f"LED{k}", x0 + 3, 1, 3, skip=(1,))
     w = 21 / P
     pin_y = 10
@@ -42,35 +49,38 @@ for k, colour in enumerate(("blue", "lime", "green", "red-orange"), 1):
     for off, name in zip((1, 2, 3, 4, 5, 7), ("L+", "L−", "CTL", "REF", "V+", "V−")):
         pin(x0 + off, pin_y, "#d32f2f" if name == "V−" else "#b8860b")
         text(x0 + off, pin_y - .55, name, 9)
-    # optocoupler: transistor side (pins 3, 4) up, LED side (1, 2) toward the Pico
+    # optocoupler: transistor side (pins 3, 4) up, LED side (1, 2) down
     body(f"U{2*k+1}", x0 + .5, 13.2, x0 + 2.5, 15.8, "#424242")
     for x in (x0 + 1, x0 + 2):
         pin(x, 13); pin(x, 16)
     text(x0 + 1.5, 14.7, f"U{2*k+1}", color="#fff")
-    text(x0 + 1.5, 12.4, "4   3", 9); text(x0 + 1.5, 16.9, "1   2", 9)
+    text(x0 + 1.5, 12.4, "4   3", 9)
+    text(x0 + 3, 16.2, "1 2", 9)
     body(f"Q{k}", x0 + 4.5, 12.3, x0 + 7.5, 13.6, "#757575")
     for x in (x0 + 5, x0 + 6, x0 + 7): pin(x, 13)
     text(x0 + 6, 11.95, f"Q{k} 2N3906")
     body(f"R{2*k}", x0 + 4.6, 14.6, x0 + 7.4, 15.4, "#ffe0b2")
-    pin(x0 + 4, 15); pin(x0 + 8, 15); text(x0 + 6, 16.3, f"R{2*k} 4.7k")
-    body(f"R{2*k-1}", x0 + .6, 17.6, x0 + 1.4, 20.4, "#ffe0b2")
-    pin(x0 + 1, 17); pin(x0 + 1, 21); text(x0 + 1.8, 19.2, f"R{2*k-1} 330", anchor="start")
+    pin(x0 + 4, 15); pin(x0 + 8, 15); text(x0 + 6, 16.2, f"R{2*k} 4.7k")
+    body(f"R{2*k-1}", x0 + 1.6, 16.6, x0 + 4.4, 17.4, "#ffe0b2")
+    pin(x0 + 1, 17); pin(x0 + 5, 17); text(x0 + 3, 18.3, f"R{2*k-1} 330")
 
-# power, left edge
-header("J1", "24 V in (XH)", 2, 2, 2, fill="#ffcdd2")
-body("F1", .8, 5.3, 10.2, 7.7, "#fff9c4"); pin(1, 6.5); pin(10, 6.5); text(5.5, 6.8, "F1 fuse, 3 A max")
-out.append(f'<circle cx="{X(4)}" cy="{Y(11)}" r="{5/P*S:.1f}" fill="#b0bec5" stroke="#333"/>')
-boxes["C1"] = (2, 9, 6, 13); pin(3, 11, "#d32f2f"); pin(5, 11); text(4, 10, "C1 220 µF")
-bx, by, bw, bh = 2, 16, 6, 3
-body("U1", bx + bw/2 - 17.5/P/2, by + bh/2 - 12.3/P/2, bx + bw/2 + 17.5/P/2, by + bh/2 + 12.3/P/2, "#a5d6a7")
-for x, y, t in ((bx, by, "IN−"), (bx, by+bh, "IN+"), (bx+bw, by, "OUT−"), (bx+bw, by+bh, "OUT+")):
-    pin(x, y, "#d32f2f" if "+" in t else "#b8860b"); text(x, y + (.95 if y == by else -.6), t, 9)
-text(5, 17.8, "U1 5 V buck", 12, bold=True)
-header("J20", "24 V out", 2, 25, 4, vertical=True)
-header("J21", "5 V out", 2, 31, 4, vertical=True)
+# 24 V: top right
+body("F1", 50.8, .8, 53.2, 9.2, "#fff9c4"); pin(52, 1); pin(52, 9)
+text(50.4, 4.7, "F1 fuse", anchor="end"); text(50.4, 5.7, "3 A max", anchor="end")
+header("J20", "24 V out", 43, 1, 4)
+out.append(f'<circle cx="{X(44)}" cy="{Y(6.5)}" r="{5/P*S:.1f}" fill="#b0bec5" stroke="#333"/>')
+boxes["C1"] = (42, 4.5, 46, 8.5); pin(43, 6.5, "#d32f2f"); pin(45, 6.5); text(44, 5.5, "C1 220 µF")
+# buck module on the boundary: 24 V pads up, 5 V pads down
+body("U1", 44.5 - 12.3/P/2, 14 - 17.5/P/2, 44.5 + 12.3/P/2, 14 + 17.5/P/2, "#a5d6a7")
+for x, y, t in ((43, 11, "IN+"), (46, 11, "IN−"), (43, 17, "OUT+"), (46, 17, "OUT−")):
+    pin(x, y, "#d32f2f" if "+" in t else "#b8860b"); text(x, y + (.95 if y == 11 else -.6), t, 9)
+text(44.5, 13.8, "U1", 13, bold=True); text(44.5, 14.8, "5 V buck")
+# printer cables, together at the right edge as on the toolhead board
+left_header("J1", "24 V in (XH)", 52, 12, 2, fill="#ffcdd2")
+left_header("J2", "USB (PH)", 52, 15, 3, fill="#ffcdd2")
 
 # Pico, USB to the right: pins 1-20 on the upper row, right to left
-px0, px1, top, bot = 22, 41, 25, 32
+px0, px1, top, bot = 21, 40, 21, 28
 body("A1", px0 - .6, top - .65, px1 + .9, bot + .65, "#c8e6c9")
 for i in range(20):
     pin(px0 + i, top, "#d32f2f" if i == 19 else "#b8860b"); pin(px0 + i, bot)
@@ -78,20 +88,25 @@ for n in (1, 4, 5, 6, 7, 9, 12, 20):
     text(px1 - (n - 1), top + 1.1, str(n), 9)
 for n in (21, 29, 31, 36, 40):
     text(px0 + (n - 21), bot - .65, str(n), 9)
-text(31.5, 28.3, "A1 Raspberry Pi Pico", 15, bold=True)
-text(31.5, 29.5, "pins 4–7 = GP2–GP5 (banks 1–4)")
-body("USB plug", 42, 26.6, 49, 30.4, "#eeeeee", dash=True)
-text(45.5, 28.3, "micro-USB plug"); text(45.5, 29.3, "(keep clear)")
+text(30.5, 24.3, "A1 Raspberry Pi Pico", 15, bold=True)
+text(30.5, 25.5, "pins 4–7 = GP2–GP5 (banks 1–4)")
+body("USB plug", 41, 22.6, 48, 26.4, "#eeeeee", dash=True)
+text(44.5, 24.3, "micro-USB plug"); text(44.5, 25.3, "(keep clear)")
+header("J3", "", 43, 20, 4)
+for i, name in enumerate(("5V", "D−", "D+", "GND")):
+    text(43 + i, 21.1, name, size=9)
+header("J21", "5 V out", 43, 31, 4)
 
-header("J3", "pigtail", 51, 24, 4, vertical=False) if False else None
-header("J3", "", 51, 23, 4, vertical=True)
-text(50.2, 23.2, "J3 5V", anchor="end"); text(50.2, 24.2, "D−", anchor="end")
-text(50.2, 25.2, "D+", anchor="end"); text(50.2, 26.2, "GND", anchor="end")
-header("J2", "", 51, 31, 3, vertical=True, fill="#ffcdd2")
-text(50.2, 32.2, "J2 USB in (PH)", anchor="end")
-header("J22", "banks 5–8 (GP6–9)", 29, 23, 5)
-header("J23", "motion (GP10–22)", 14, 35, 14)
-header("J24", "sensors", 31, 35, 5)
+# signal headers along the bottom edge
+header("J23", "motion (GP10–22)", 8, 31, 14)
+header("J22", "banks 5–8 (GP6–9)", 25, 31, 5)
+header("J24", "sensors", 33, 31, 5)
+
+# boundary between the 24 V half (above) and the 5 V half (below)
+pts = " ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in ((-.7, 19), (39.5, 19), (39.5, 14), (53.7, 14)))
+out.append(f'<polyline points="{pts}" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="10 6"/>')
+text(.2, 20.2, "24 V above", 13, "start", "#c62828", True)
+text(.2, 21.4, "5 V and 3.3 V below", 13, "start", "#c62828", True)
 
 names = list(boxes)
 for i, a in enumerate(names):
