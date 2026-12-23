@@ -45,7 +45,7 @@ Pico GP2–GP5 ── optocoupler + transistor, one per bank ──► BuckPuck 
 |--------|------|------|
 | J1, 24 V in | XH 2-pin, lifted from the toolhead board | +24 V, ground |
 | J2, USB in | PH 3-pin, lifted from the toolhead board | D−, shield, D+ |
-| J11–J14, LED banks 1–4 | 1×3 pin header | LED+, open, LED− |
+| J11–J14, LED banks 1–4 | 1×2 pin header | LED+, LED− |
 | J20, 24 V out | 4-pin | +24 V, +24 V, ground, ground |
 | J21, 5 V out | 4-pin | +5 V, +5 V, ground, ground |
 | J22, LED banks 5–8 | 5-pin | ground, GP6–GP9 |

@@ -16,7 +16,7 @@ Wiring and heat-sink plan: [docs/lighting-excitation.md](../../docs/lighting-exc
 
 A second project, `toolhead-adapter.kicad_sch`, is the planned board that replaces the toolhead board: the printer's 24 V and USB plugs, a 5 V converter, a Raspberry Pi Pico, four BuckPuck LED drivers, LED headers and expansion headers ([toolhead-adapter.pdf](schematic/toolhead-adapter.pdf)). See [docs/lighting-controller.md](../../docs/lighting-controller.md).
 
-Protoboard placement mock-up: [protoboard-layout.png](protoboard/protoboard-layout.png), drawn by `protoboard/layout.py`.
+Protoboard placement mock-up: [protoboard-layout.png](protoboard/protoboard-layout.png), drawn by `protoboard/layout.py`. Solder-side wiring view: [protoboard-wiring.png](protoboard/protoboard-wiring.png), with a checklist in [wiring-list.md](protoboard/wiring-list.md), generated from the schematic by `protoboard/wiring.py`.
 
 Check them from the command line (same commands for `toolhead-adapter`):
 

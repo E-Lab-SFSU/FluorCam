@@ -17,7 +17,9 @@ def body(name, x0, y0, x1, y1, fill, dash=False, check=True):
     d = ' stroke-dasharray="6 4"' if dash else ""
     out.append(f'<rect x="{X(x0):.1f}" y="{Y(y0):.1f}" width="{(x1-x0)*S:.1f}" height="{(y1-y0)*S:.1f}" '
                f'rx="4" fill="{fill}" fill-opacity="0.75" stroke="#333"{d}/>')
+HOLES = set()
 def pin(x, y, color="#b8860b"):
+    HOLES.add((x, y))
     out.append(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="5" fill="{color}" stroke="#333"/>')
 
 def header(ref, label, x, y, n, vertical=False, skip=(), fill="#cfd8dc"):
@@ -39,7 +41,7 @@ def left_header(ref, label, x, y, n, fill="#cfd8dc"):
 # LED banks, left to right
 for k, colour in enumerate(("blue", "lime", "green", "red-orange"), 1):
     x0 = 10 * (k - 1)
-    header(f"J1{k}", f"LED{k}", x0 + 3, 1, 3, skip=(1,))
+    header(f"J1{k}", f"LED{k}", x0 + 1, 1, 2)   # straight above L+ and L−
     w = 21 / P
     pin_y = 10
     bottom = pin_y + 2.0 / P
@@ -56,9 +58,10 @@ for k, colour in enumerate(("blue", "lime", "green", "red-orange"), 1):
     text(x0 + 1.5, 14.7, f"U{2*k+1}", color="#fff")
     text(x0 + 1.5, 12.4, "4   3", 9)
     text(x0 + 3, 16.2, "1 2", 9)
-    body(f"Q{k}", x0 + 4.5, 12.3, x0 + 7.5, 13.6, "#757575")
-    for x in (x0 + 5, x0 + 6, x0 + 7): pin(x, 13)
-    text(x0 + 6, 11.95, f"Q{k} 2N3906")
+    body(f"Q{k}", x0 + 2.5, 12.3, x0 + 5.5, 13.6, "#757575")   # C B E, left to right
+    for x, c in ((x0 + 3, "C"), (x0 + 4, "B"), (x0 + 5, "E")):
+        pin(x, 13); text(x, 14.1, c, 9)
+    text(x0 + 4, 11.95, f"Q{k} 2N3906")
     body(f"R{2*k}", x0 + 4.6, 14.6, x0 + 7.4, 15.4, "#ffe0b2")
     pin(x0 + 4, 15); pin(x0 + 8, 15); text(x0 + 6, 16.2, f"R{2*k} 4.7k")
     body(f"R{2*k-1}", x0 + 1.6, 16.6, x0 + 4.4, 17.4, "#ffe0b2")
@@ -68,8 +71,8 @@ for k, colour in enumerate(("blue", "lime", "green", "red-orange"), 1):
 body("F1", 50.8, .8, 53.2, 9.2, "#fff9c4"); pin(52, 1); pin(52, 9)
 text(50.4, 4.7, "F1 fuse", anchor="end"); text(50.4, 5.7, "3 A max", anchor="end")
 header("J20", "24 V out", 43, 1, 4)
-out.append(f'<circle cx="{X(44)}" cy="{Y(6.5)}" r="{5/P*S:.1f}" fill="#b0bec5" stroke="#333"/>')
-boxes["C1"] = (42, 4.5, 46, 8.5); pin(43, 6.5, "#d32f2f"); pin(45, 6.5); text(44, 5.5, "C1 220 µF")
+out.append(f'<circle cx="{X(44)}" cy="{Y(7)}" r="{5/P*S:.1f}" fill="#b0bec5" stroke="#333"/>')
+boxes["C1"] = (42, 5, 46, 9); pin(43, 7, "#d32f2f"); pin(45, 7); text(44, 6, "C1 220 µF")
 # buck module on the boundary: 24 V pads up, 5 V pads down
 body("U1", 44.5 - 12.3/P/2, 14 - 17.5/P/2, 44.5 + 12.3/P/2, 14 + 17.5/P/2, "#a5d6a7")
 for x, y, t in ((43, 11, "IN+"), (46, 11, "IN−"), (43, 17, "OUT+"), (46, 17, "OUT−")):
