@@ -29,23 +29,51 @@ One cable reaches the toolhead board: four wires and a shield, split into two pl
 - Pin numbers swap between the two ends of the cable. Go by colour.
 - 24 V must never touch the Pico or its USB pins.
 
-## Wiring (*placeholder*)
+## Toolhead adapter board (*placeholder*)
+
+A new board takes the toolhead board's place. It accepts the printer's 24 V and USB plugs and carries the Pico, the 5 V converter and four LED drivers. KiCad schematic: [toolhead-adapter.pdf](../instrument/lighting/schematic/toolhead-adapter.pdf).
 
 ```text
-24 V (red) ── fuse, 3 A max ─┬─ 24 V to 5 V converter ──► Pico VSYS
-                             ├─ BuckPucks (220 µF at the input) ──► LED banks
-                             └─ motor drivers, later
-USB (green, white, shield) ────► Pico USB
-Pico LED pins ── optocoupler + transistor, one per bank ──► BuckPuck CTL
+24 V ── fuse, 3 A max ─┬─ 5 V buck module ──► micro-USB pigtail ──► Pico (power)
+                       ├─ four BuckPucks (220 µF) ──► LED headers ──► LED banks
+                       └─ 24 V expansion header
+USB (green, white, shield) ──────► micro-USB pigtail ──► Pico (data)
+Pico GP2–GP5 ── optocoupler + transistor, one per bank ──► BuckPuck CTL
 ```
 
+| Header | Type | Pins |
+|--------|------|------|
+| J1, 24 V in | XH 2-pin, lifted from the toolhead board | +24 V, ground |
+| J2, USB in | PH 3-pin, lifted from the toolhead board | D−, shield, D+ |
+| J11–J14, LED banks 1–4 | 1×3 pin header | LED+, open, LED− |
+| J20, 24 V out | 4-pin | +24 V, +24 V, ground, ground |
+| J21, 5 V out | 4-pin | +5 V, +5 V, ground, ground |
+| J22, LED banks 5–8 | 5-pin | ground, GP6–GP9 |
+| J23, motion | 14-pin | ground, GP10–GP22 |
+| J24, sensors | 5-pin | 3.3 V, ground, GP26–GP28 |
+
+- J11–J14 and J20–J24 are standard 2.54 mm pin headers. They aren't keyed: mark pin 1 on each, and label J20 (24 V) and J21 (5 V) clearly.
+- The 24 V input is keyed by its XH connector.
+
+### Protoboard build
+
+The prototype goes on 2.54 mm protoboard.
+
+| Part | Size | Pins |
+|------|------|------|
+| BuckPuck 3021-D-E | 21 × 21 mm, 11 mm tall; allow 23.1 × 23.1 mm | One row of 7 places at 2.5 mm; the place beside VIN− is empty. 0.76 mm square: check they fit the holes |
+| 5 V buck module | 17.5 × 12.3 mm (measured) | Four corner pads on a 15.24 × 7.62 mm grid position (6 × 3 pitches). Pads are about 14.8 × 8.3–8.5 mm apart (estimated from the listing photo), so each is about 0.4–0.5 mm off; check on the part |
+
+BuckPuck figures are from the [datasheet](https://www.luxeonstar.com/wp-content/uploads/documentation/buckpuck.pdf), pages 2 and 8.
+- Lifting J1 and J2 means the toolhead board can't go back in unless headers are refitted. Matching new parts would be JST B2B-XH-A and B3B-PH-K-S; check the pin spacing first.
+- **5 V supply:** a CN3903 buck module, on order (Amazon B0F1WB3LJ5). The seller lists 5.5–28 V in, fixed 5 V out, under 1.5 A. The Pico is designed for at most 200 mA (estimate). Meter the 24 V line before connecting, and don't hot-plug: 28 V leaves little margin.
+- The Pico gets power and data through its own USB socket. Unplug the pigtail before connecting a computer.
+- The LEDs run from 24 V through the BuckPucks, not from the 5 V converter. All four banks draw roughly 1.5 A or less at 24 V (estimate).
 - The optocoupler and transistor stage is the one in [lighting-excitation.md](lighting-excitation.md), repeated per bank. It is needed because a BuckPuck with a loose CTL wire turns fully on.
-- A small adapter with matching plugs keeps the original cable uncut, so the toolhead board can go back in.
-- Three blue LEDs in series draw about 0.35 A at 24 V. All banks and motors together could pass 3 A.
 
 ## LED banks (*placeholder*)
 
-Seven BuckPucks are on hand, so up to seven banks. LEDs in one bank are in series and share one current.
+Seven BuckPucks are on hand, so up to seven banks. LEDs in one bank are in series and share one current. The adapter board carries four, of three LEDs each, on GP2–GP5: blue, lime, green and red-orange. The colour choice is a placeholder.
 
 | LED | On hand | Maximum current | Possible use |
 |-----|---------|-----------------|--------------|

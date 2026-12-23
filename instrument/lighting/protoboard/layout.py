@@ -1,0 +1,114 @@
+"""Draw the toolhead adapter protoboard placement (top view). Run: python3 layout.py"""
+from pathlib import Path
+
+P = 2.54                       # grid pitch, mm
+COLS, ROWS = 54, 37
+S, M = 20, 50                  # px per pitch, margin
+HERE = Path(__file__).parent
+out, boxes = [], {}
+
+def X(x): return M + x * S
+def Y(y): return M + 30 + y * S
+def text(x, y, t, size=11, anchor="middle", color="#111", bold=False):
+    out.append(f'<text x="{X(x):.1f}" y="{Y(y):.1f}" font-size="{size}" text-anchor="{anchor}" '
+               f'fill="{color}" font-weight="{"bold" if bold else "normal"}">{t}</text>')
+def body(name, x0, y0, x1, y1, fill, dash=False, check=True):
+    if check: boxes[name] = (x0, y0, x1, y1)
+    d = ' stroke-dasharray="6 4"' if dash else ""
+    out.append(f'<rect x="{X(x0):.1f}" y="{Y(y0):.1f}" width="{(x1-x0)*S:.1f}" height="{(y1-y0)*S:.1f}" '
+               f'rx="4" fill="{fill}" fill-opacity="0.75" stroke="#333"{d}/>')
+def pin(x, y, color="#b8860b"):
+    out.append(f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="5" fill="{color}" stroke="#333"/>')
+
+def header(ref, label, x, y, n, vertical=False, skip=(), fill="#cfd8dc"):
+    dx, dy = (0, 1) if vertical else (1, 0)
+    body(ref, x - .5, y - .5, x + dx * (n - 1) + .5, y + dy * (n - 1) + .5, fill)
+    for i in range(n):
+        pin(x + dx * i, y + dy * i, "#fff" if i in skip else "#b8860b")
+    pin(x, y, "#d32f2f")       # pin 1
+    if vertical: text(x + 1, y + (n - 1) / 2 + .2, f"{ref} {label}", anchor="start")
+    else:        text(x + (n - 1) / 2, y - .8, f"{ref} {label}")
+
+# LED banks
+for k, colour in enumerate(("blue", "lime", "green", "red-orange"), 1):
+    x0 = 13 + 10 * (k - 1)
+    header(f"J1{k}", f"LED{k}", x0 + 3, 1, 3, skip=(1,))
+    w = 21 / P
+    pin_y = 10
+    bottom = pin_y + 2.0 / P
+    body(f"U{2*k}", x0, bottom - w, x0 + w, bottom, "#90caf9")
+    text(x0 + w / 2, 5, f"U{2*k} BuckPuck", 13, bold=True)
+    text(x0 + w / 2, 6, f"bank {k}: {colour}")
+    for off, name in zip((1, 2, 3, 4, 5, 7), ("L+", "L−", "CTL", "REF", "V+", "V−")):
+        pin(x0 + off, pin_y, "#d32f2f" if name == "V−" else "#b8860b")
+        text(x0 + off, pin_y - .55, name, 9)
+    # optocoupler: transistor side (pins 3, 4) up, LED side (1, 2) toward the Pico
+    body(f"U{2*k+1}", x0 + .5, 13.2, x0 + 2.5, 15.8, "#424242")
+    for x in (x0 + 1, x0 + 2):
+        pin(x, 13); pin(x, 16)
+    text(x0 + 1.5, 14.7, f"U{2*k+1}", color="#fff")
+    text(x0 + 1.5, 12.4, "4   3", 9); text(x0 + 1.5, 16.9, "1   2", 9)
+    body(f"Q{k}", x0 + 4.5, 12.3, x0 + 7.5, 13.6, "#757575")
+    for x in (x0 + 5, x0 + 6, x0 + 7): pin(x, 13)
+    text(x0 + 6, 11.95, f"Q{k} 2N3906")
+    body(f"R{2*k}", x0 + 4.6, 14.6, x0 + 7.4, 15.4, "#ffe0b2")
+    pin(x0 + 4, 15); pin(x0 + 8, 15); text(x0 + 6, 16.3, f"R{2*k} 4.7k")
+    body(f"R{2*k-1}", x0 + .6, 17.6, x0 + 1.4, 20.4, "#ffe0b2")
+    pin(x0 + 1, 17); pin(x0 + 1, 21); text(x0 + 1.8, 19.2, f"R{2*k-1} 330", anchor="start")
+
+# power, left edge
+header("J1", "24 V in (XH)", 2, 2, 2, fill="#ffcdd2")
+body("F1", .8, 5.3, 10.2, 7.7, "#fff9c4"); pin(1, 6.5); pin(10, 6.5); text(5.5, 6.8, "F1 fuse, 3 A max")
+out.append(f'<circle cx="{X(4)}" cy="{Y(11)}" r="{5/P*S:.1f}" fill="#b0bec5" stroke="#333"/>')
+boxes["C1"] = (2, 9, 6, 13); pin(3, 11, "#d32f2f"); pin(5, 11); text(4, 10, "C1 220 µF")
+bx, by, bw, bh = 2, 16, 6, 3
+body("U1", bx + bw/2 - 17.5/P/2, by + bh/2 - 12.3/P/2, bx + bw/2 + 17.5/P/2, by + bh/2 + 12.3/P/2, "#a5d6a7")
+for x, y, t in ((bx, by, "IN−"), (bx, by+bh, "IN+"), (bx+bw, by, "OUT−"), (bx+bw, by+bh, "OUT+")):
+    pin(x, y, "#d32f2f" if "+" in t else "#b8860b"); text(x, y + (.95 if y == by else -.6), t, 9)
+text(5, 17.8, "U1 5 V buck", 12, bold=True)
+header("J20", "24 V out", 2, 25, 4, vertical=True)
+header("J21", "5 V out", 2, 31, 4, vertical=True)
+
+# Pico, USB to the right: pins 1-20 on the upper row, right to left
+px0, px1, top, bot = 22, 41, 25, 32
+body("A1", px0 - .6, top - .65, px1 + .9, bot + .65, "#c8e6c9")
+for i in range(20):
+    pin(px0 + i, top, "#d32f2f" if i == 19 else "#b8860b"); pin(px0 + i, bot)
+for n in (1, 4, 5, 6, 7, 9, 12, 20):
+    text(px1 - (n - 1), top + 1.1, str(n), 9)
+for n in (21, 29, 31, 36, 40):
+    text(px0 + (n - 21), bot - .65, str(n), 9)
+text(31.5, 28.3, "A1 Raspberry Pi Pico", 15, bold=True)
+text(31.5, 29.5, "pins 4–7 = GP2–GP5 (banks 1–4)")
+body("USB plug", 42, 26.6, 49, 30.4, "#eeeeee", dash=True)
+text(45.5, 28.3, "micro-USB plug"); text(45.5, 29.3, "(keep clear)")
+
+header("J3", "pigtail", 51, 24, 4, vertical=False) if False else None
+header("J3", "", 51, 23, 4, vertical=True)
+text(50.2, 23.2, "J3 5V", anchor="end"); text(50.2, 24.2, "D−", anchor="end")
+text(50.2, 25.2, "D+", anchor="end"); text(50.2, 26.2, "GND", anchor="end")
+header("J2", "", 51, 31, 3, vertical=True, fill="#ffcdd2")
+text(50.2, 32.2, "J2 USB in (PH)", anchor="end")
+header("J22", "banks 5–8 (GP6–9)", 29, 23, 5)
+header("J23", "motion (GP10–22)", 14, 35, 14)
+header("J24", "sensors", 31, 35, 5)
+
+names = list(boxes)
+for i, a in enumerate(names):
+    ax0, ay0, ax1, ay1 = boxes[a]
+    assert -.5 <= ax0 and ax1 <= COLS - .5 and -.5 <= ay0 and ay1 <= ROWS - .5, f"{a} off board"
+    for b in names[i + 1:]:
+        bx0, by0, bx1, by1 = boxes[b]
+        if ax0 < bx1 and bx0 < ax1 and ay0 < by1 and by0 < ay1:
+            print("OVERLAP", a, b)
+
+W, H = M * 2 + (COLS - 1) * S, M * 2 + (ROWS - 1) * S + 60
+holes = "".join(f'<circle cx="{X(c)}" cy="{Y(r)}" r="2.5" fill="#9e9e9e"/>' for c in range(COLS) for r in range(ROWS))
+svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" font-family="DejaVu Sans, sans-serif">'
+       f'<rect width="100%" height="100%" fill="#fff"/>'
+       f'<rect x="{X(-1)}" y="{Y(-1)}" width="{(COLS+1)*S}" height="{(ROWS+1)*S}" fill="#f1f8e9" stroke="#333"/>'
+       f'<text x="{M}" y="30" font-size="18" font-weight="bold">Toolhead adapter protoboard, top view (mock-up, not built)</text>'
+       f'{holes}{"".join(out)}'
+       f'<text x="{M}" y="{H-20}" font-size="13">{COLS} × {ROWS} holes at 2.54 mm = {(COLS-1)*P:.0f} × {(ROWS-1)*P:.0f} mm between outer holes. '
+       f'Red dot: pin 1 or the + / reference pin. Placement only: wiring not drawn.</text></svg>')
+(HERE / "protoboard-layout.svg").write_text(svg)
